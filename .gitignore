@@ -2,5 +2,6 @@
 wp_archive/
 export/
 dist/
+data/
 .taste-skill/
 .DS_Store

@@ -1,4 +1,4 @@
-import { copyFileSync, cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import {
   cleanPostHtml,
@@ -33,7 +33,10 @@ function normalizeBasePath(raw) {
 
 const t0 = performance.now();
 const ROOT = resolve('.');
-const DATA_DIR = join(ROOT, 'data');
+// The archive texts live in a private repo; without them the build uses placeholder data
+const DATA_DIR = process.env.DATA_DIR
+  ? resolve(process.env.DATA_DIR)
+  : join(ROOT, existsSync(join(ROOT, 'data', 'posts.json')) ? 'data' : 'data-sample');
 const SITE_SRC = join(ROOT, 'site');
 const IMG_SRC = join(SITE_SRC, 'img');
 const DIST = join(ROOT, 'dist');
@@ -679,5 +682,5 @@ ${sitemapUrls.map((u) => `  <url><loc>${escapeHtml(SITE_URL)}${escapeHtml(u)}</l
 
 const elapsedMs = Math.round(performance.now() - t0);
 console.log(
-  `Built Resheh archive in ${elapsedMs}ms${BASE_PATH ? ` (basePath: ${BASE_PATH})` : ''}: ${posts.length} posts, ${categoriesEnriched.length} categories, ${postsByAuthor.size} authors, ${tagsEnriched.length} tags, ${yearsEnriched.length} years.`,
+  `Built Resheh archive in ${elapsedMs}ms${BASE_PATH ? ` (basePath: ${BASE_PATH})` : ''}: ${posts.length} posts, ${categoriesEnriched.length} categories, ${postsByAuthor.size} authors, ${tagsEnriched.length} tags, ${yearsEnriched.length} years.${DATA_DIR.endsWith('data-sample') ? ' Using placeholder data from data-sample/.' : ''}`,
 );

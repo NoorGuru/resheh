@@ -1,0 +1,18 @@
+[
+  {
+    "id": 1001,
+    "nicename": "katib-awwal",
+    "display_name": "كاتب تجريبيّ",
+    "description": "حسابٌ تجريبيّ لأغراض التطوير.",
+    "social": {},
+    "published_post_count": 3
+  },
+  {
+    "id": 1002,
+    "nicename": "katiba-thaniya",
+    "display_name": "كاتبة تجريبيّة",
+    "description": "",
+    "social": {},
+    "published_post_count": 3
+  }
+]

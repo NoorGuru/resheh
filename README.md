@@ -21,6 +21,13 @@ npm run serve
 
 ## محتويات المستودع / Repository Layout
 
-- `data/` — Public-safe, sanitized archival JSON (`posts.json`, `pages.json`, `authors.json`, `taxonomies.json`, `site.json`), stripped of private emails, IPs, drafts, and spam accounts.
+- `data/` — Not in this repository. The archive texts live in the private repo `NoorGuru/resheh-content`, which the Pages workflow checks out into `data/` using the `RESHEH_CONTENT_DEPLOY_KEY` secret (a read-only deploy key on the content repo).
+- `data-sample/` — Placeholder posts, authors, and pages with the same shape as the real data. `npm run build` falls back to it when `data/` is missing, so anyone can build and work on the site. Set `DATA_DIR` to build from another folder.
 - `site/` — Design system (`styles.css`), progressive client search/reader/folio script (`app.js`), and curated archival images (`site/img/`).
 - `scripts/` — Zero-dependency SSG (`build.mjs`, `templates.mjs`, `content-clean.mjs`, `serve.mjs`).
+
+## الترخيص / License
+
+الشيفرة البرمجيّة مرخّصة بموجب [MIT](LICENSE). أمّا النّصوص الأدبيّة والتّعليقات وصور الأرشيف فهي ملكٌ لأصحابها، وجميع الحقوق محفوظة لهم.
+
+The source code is [MIT licensed](LICENSE). The literary texts, comments, author profiles, and archive images belong to their authors, all rights reserved.

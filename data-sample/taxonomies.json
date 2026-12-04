@@ -1,0 +1,149 @@
+{
+  "category": [
+    {
+      "term_id": 2,
+      "term_taxonomy_id": 2,
+      "taxonomy": "category",
+      "name": "خواطر",
+      "slug": "khwater",
+      "slug_decoded": "khwater",
+      "description": "",
+      "parent_term_id": 0,
+      "wp_count": 2
+    },
+    {
+      "term_id": 4,
+      "term_taxonomy_id": 4,
+      "taxonomy": "category",
+      "name": "شعر",
+      "slug": "she3r",
+      "slug_decoded": "she3r",
+      "description": "",
+      "parent_term_id": 0,
+      "wp_count": 1
+    },
+    {
+      "term_id": 5,
+      "term_taxonomy_id": 5,
+      "taxonomy": "category",
+      "name": "غير مصنّف",
+      "slug": "nothing",
+      "slug_decoded": "nothing",
+      "description": "",
+      "parent_term_id": 0,
+      "wp_count": 0
+    },
+    {
+      "term_id": 6,
+      "term_taxonomy_id": 6,
+      "taxonomy": "category",
+      "name": "قصص قصيرة",
+      "slug": "stories",
+      "slug_decoded": "stories",
+      "description": "",
+      "parent_term_id": 0,
+      "wp_count": 1
+    },
+    {
+      "term_id": 7,
+      "term_taxonomy_id": 7,
+      "taxonomy": "category",
+      "name": "كلمات ورسائل",
+      "slug": "kalemat",
+      "slug_decoded": "kalemat",
+      "description": "",
+      "parent_term_id": 0,
+      "wp_count": 1
+    },
+    {
+      "term_id": 8,
+      "term_taxonomy_id": 8,
+      "taxonomy": "category",
+      "name": "مقالات",
+      "slug": "articles",
+      "slug_decoded": "articles",
+      "description": "",
+      "parent_term_id": 0,
+      "wp_count": 1
+    },
+    {
+      "term_id": 9,
+      "term_taxonomy_id": 9,
+      "taxonomy": "category",
+      "name": "مُشاركات أُخرى",
+      "slug": "others",
+      "slug_decoded": "others",
+      "description": "",
+      "parent_term_id": 0,
+      "wp_count": 0
+    },
+    {
+      "term_id": 10,
+      "term_taxonomy_id": 10,
+      "taxonomy": "category",
+      "name": "أدب مُترجم",
+      "slug": "trans",
+      "slug_decoded": "trans",
+      "description": "",
+      "parent_term_id": 9,
+      "wp_count": 0
+    },
+    {
+      "term_id": 11,
+      "term_taxonomy_id": 11,
+      "taxonomy": "category",
+      "name": "اقتباسات",
+      "slug": "quote",
+      "slug_decoded": "quote",
+      "description": "",
+      "parent_term_id": 9,
+      "wp_count": 0
+    },
+    {
+      "term_id": 12,
+      "term_taxonomy_id": 12,
+      "taxonomy": "category",
+      "name": "اكتب بلهجتك",
+      "slug": "3am",
+      "slug_decoded": "3am",
+      "description": "",
+      "parent_term_id": 9,
+      "wp_count": 0
+    },
+    {
+      "term_id": 13,
+      "term_taxonomy_id": 13,
+      "taxonomy": "category",
+      "name": "كتابٌ في سطور",
+      "slug": "reviews",
+      "slug_decoded": "reviews",
+      "description": "",
+      "parent_term_id": 9,
+      "wp_count": 0
+    }
+  ],
+  "post_tag": [
+    {
+      "term_id": 9001,
+      "name": "تجربة",
+      "slug": "tajriba",
+      "term_taxonomy_id": 9001,
+      "taxonomy": "post_tag",
+      "slug_decoded": "tajriba",
+      "description": "",
+      "parent_term_id": 0,
+      "wp_count": 3
+    },
+    {
+      "term_id": 9002,
+      "name": "نموذج",
+      "slug": "namudhaj",
+      "term_taxonomy_id": 9002,
+      "taxonomy": "post_tag",
+      "slug_decoded": "namudhaj",
+      "description": "",
+      "parent_term_id": 0,
+      "wp_count": 3
+    }
+  ]
+}
