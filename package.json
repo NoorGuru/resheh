@@ -7,6 +7,10 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "serve": "node scripts/serve.mjs",
+    "deploy": "wrangler deploy",
     "lint": "node /Users/noor/.gemini/config/skills/design-taste-frontend/scripts/lint.mjs site scripts"
+  },
+  "devDependencies": {
+    "wrangler": "^4.171.0"
   }
 }

@@ -14,10 +14,12 @@ npm run build
 npm run serve
 ```
 
-## النشر على GitHub Pages / Deployment
+## النشر على Cloudflare / Deployment
 
-- Includes [`.github/workflows/pages.yml`](.github/workflows/pages.yml) to build and deploy `dist/` automatically on push to `main`.
-- In your repository settings, go to **Settings → Pages → Source** and choose **GitHub Actions**.
+`dist/` is served as static assets by a Cloudflare Worker named `resheh` ([`wrangler.jsonc`](wrangler.jsonc)), with `404.html` as the not-found page.
+
+- **Automatic:** the repository is connected through [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/). Cloudflare's GitHub app receives the push webhook, then runs `npm run build` and `npx wrangler deploy` on every push to `main`. Pushes to other branches get preview URLs. Build settings live in the dashboard under **Workers & Pages → resheh → Settings → Build**.
+- **Manual:** `npm install && npm run build && npm run deploy`.
 
 ## محتويات المستودع / Repository Layout
 

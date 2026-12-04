@@ -2,5 +2,7 @@
 wp_archive/
 export/
 dist/
+node_modules/
+.wrangler/
 .taste-skill/
 .DS_Store
