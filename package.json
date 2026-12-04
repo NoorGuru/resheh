@@ -1,0 +1,12 @@
+{
+  "name": "resheh-archive",
+  "version": "1.0.0",
+  "private": true,
+  "description": "أرشيف مجتمع الأدب العربي ريشة (٢٠١٢–٢٠١٨) — مولّد مواقع ساكنة",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "serve": "node scripts/serve.mjs",
+    "lint": "node /Users/noor/.gemini/config/skills/design-taste-frontend/scripts/lint.mjs site scripts"
+  }
+}
