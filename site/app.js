@@ -1,44 +1,144 @@
 (() => {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const root = document.documentElement;
+  const toArDigits = (v) => String(v).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
+  const esc = (s) =>
+    String(s ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
 
-  // 1. Hero masked headline reveal on load
-  const heroLines = document.querySelectorAll('[data-hero-line]');
-  const heroFade = document.querySelector('[data-hero-fade]');
-  if (heroLines.length) {
-    requestAnimationFrame(() => {
-      heroLines.forEach((line, idx) => {
-        if (reducedMotion) {
-          line.classList.add('is-shown');
-          return;
-        }
-        setTimeout(() => line.classList.add('is-shown'), idx * 110);
-      });
-      if (heroFade) {
-        heroFade.classList.add('is-shown');
-      }
-    });
-  }
+  // 1. Opening line of the hero: a different one on each visit, then one every few seconds.
+  const heroLines = document.querySelector('[data-hero-lines]');
+  const heroData = document.getElementById('hero-lines-data');
+  if (heroLines && heroData) {
+    const lines = JSON.parse(heroData.textContent || '[]');
+    const body = heroLines.querySelector('[data-hero-body]');
+    const nextBtn = heroLines.querySelector('[data-hero-next]');
+    let current = Math.floor(Math.random() * lines.length);
+    let timer = null;
+    let paused = false;
 
-  // 2. Subtle scroll-linked hero image depth
-  const heroMedia = document.querySelector('[data-hero-media]');
-  if (heroMedia && !reducedMotion) {
-    let ticking = false;
-    const onScroll = () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => {
-        const y = Math.min(window.scrollY, window.innerHeight);
-        const progress = y / Math.max(window.innerHeight, 1);
-        const scale = 1 + progress * 0.06;
-        const shift = progress * 24;
-        heroMedia.style.transform = `translate3d(0, ${shift.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
-        ticking = false;
-      });
+    const markup = (line) => {
+      const quote = line.verse
+        ? `<span class="shatr">${esc(line.verse[0])}</span><span class="shatr">${esc(line.verse[1])}</span>`
+        : `«${esc(line.text)}»`;
+      return `<blockquote class="hero-quote${line.verse ? ' is-verse' : ''}" cite="${esc(line.url)}"><p>${quote}</p></blockquote>
+        <p class="hero-cite"><a href="${esc(line.url)}">${esc(line.title)}</a>، ${esc(line.author)}</p>`;
     };
-    window.addEventListener('scroll', onScroll, { passive: true });
+
+    const show = (index, animate) => {
+      current = (index + lines.length) % lines.length;
+      if (!animate || reducedMotion) {
+        body.innerHTML = markup(lines[current]);
+        return;
+      }
+      body.classList.add('is-leaving');
+      setTimeout(() => {
+        body.innerHTML = markup(lines[current]);
+        body.classList.remove('is-leaving');
+        body.classList.add('is-entering');
+        requestAnimationFrame(() => requestAnimationFrame(() => body.classList.remove('is-entering')));
+      }, 420);
+    };
+
+    const schedule = () => {
+      clearTimeout(timer);
+      if (reducedMotion) return;
+      timer = setTimeout(() => {
+        if (!paused && !document.hidden) show(current + 1, true);
+        schedule();
+      }, 9000);
+    };
+
+    if (lines.length) {
+      show(current, false);
+      schedule();
+      heroLines.addEventListener('pointerenter', () => (paused = true));
+      heroLines.addEventListener('pointerleave', () => (paused = false));
+      heroLines.addEventListener('focusin', () => (paused = true));
+      heroLines.addEventListener('focusout', () => (paused = false));
+      nextBtn?.addEventListener('click', () => {
+        show(current + 1, true);
+        schedule();
+      });
+    }
   }
 
-  // 3. Staggered section element reveals
+  // 2. Kashida: each tatweel run is filled with whole tatweels scaled to exactly its box
+  // (a partial glyph would break the stroke), and the stretched names draw out their run
+  // when they arrive.
+  const kashidas = [...document.querySelectorAll('.kashida')];
+  const fitRuns = () => {
+    kashidas.forEach((el) => {
+      const run = el.querySelector('.k-run');
+      if (!run) return;
+      const width = run.offsetWidth;
+      const fill = document.createElement('span');
+      fill.className = 'k-fill';
+      fill.textContent = 'ـ'.repeat(20);
+      run.replaceChildren(fill);
+      const unit = fill.offsetWidth / 20;
+      if (!unit || !width) return;
+      fill.textContent = 'ـ'.repeat(Math.max(1, Math.round(width / unit)));
+      fill.style.transform = `scaleX(${width / fill.offsetWidth})`;
+    });
+  };
+  if (kashidas.length) {
+    const fontsLoaded = document.fonts?.ready || Promise.resolve();
+    fontsLoaded.then(fitRuns);
+    let resizeTimer = null;
+    window.addEventListener(
+      'resize',
+      () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(fitRuns, 150);
+      },
+      { passive: true },
+    );
+  }
+
+  const growers = [...document.querySelectorAll('[data-kashida-grow]')];
+  if (growers.length) {
+    const measure = (el) => {
+      const run = el.querySelector('.k-run');
+      if (run) el.style.setProperty('--run-w', `${run.offsetWidth}px`);
+    };
+    const grow = (el) => el.classList.add('is-grown');
+
+    if (reducedMotion || !('IntersectionObserver' in window)) {
+      growers.forEach(grow);
+    } else {
+      const arm = () => {
+        growers.forEach((el) => {
+          measure(el);
+          el.classList.add('is-armed');
+        });
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              const el = entry.target;
+              setTimeout(() => grow(el), el.closest('.hero') ? 120 : 160);
+              io.unobserve(el);
+            });
+          },
+          { threshold: 0.35 },
+        );
+        growers.forEach((el) => io.observe(el));
+        window.addEventListener(
+          'resize',
+          () => growers.filter((el) => !el.classList.contains('is-grown')).forEach(measure),
+          { passive: true },
+        );
+      };
+      const fontsReady = document.fonts?.ready || Promise.resolve();
+      Promise.race([fontsReady, new Promise((r) => setTimeout(r, 900))]).then(arm);
+    }
+  }
+
+  // 3. Arrival of each section's parts, in reading order.
   const revealEls = [...document.querySelectorAll('[data-reveal]')];
   if (revealEls.length) {
     if (reducedMotion || !('IntersectionObserver' in window)) {
@@ -46,108 +146,130 @@
     } else {
       const io = new IntersectionObserver(
         (entries) => {
-          let batch = 0;
-          entries.forEach((entry) => {
-            if (!entry.isIntersecting) return;
-            const el = entry.target;
-            el.style.transitionDelay = `${Math.min(batch * 65, 260)}ms`;
-            el.classList.add('is-revealed');
-            io.unobserve(el);
-            batch++;
-          });
+          entries
+            .filter((e) => e.isIntersecting)
+            .forEach((entry, i) => {
+              entry.target.style.transitionDelay = `${Math.min(i * 80, 480)}ms`;
+              entry.target.classList.add('is-revealed');
+              io.unobserve(entry.target);
+            });
         },
-        { threshold: 0.12, rootMargin: '0px 0px -32px 0px' },
+        { threshold: 0, rootMargin: '0px 0px -8% 0px' },
       );
       revealEls.forEach((el) => io.observe(el));
     }
   }
 
-  // 4. Random post jump button in nav & folio loader
+  // 4. A random text from anywhere in the archive.
   let folioData = null;
-  async function loadFolioData() {
+  const loadFolio = async () => {
     if (folioData) return folioData;
     const res = await fetch('/assets/folio.json');
-    if (!res.ok) throw new Error('Failed to load folio.json');
+    if (!res.ok) throw new Error('folio');
     folioData = await res.json();
     return folioData;
-  }
-
+  };
   document.querySelectorAll('[data-random-post]').forEach((btn) => {
     btn.addEventListener('click', async () => {
       try {
-        const list = await loadFolioData();
-        if (list.length) {
-          const pick = list[Math.floor(Math.random() * list.length)];
-          window.location.href = pick.url;
-        }
+        const list = await loadFolio();
+        window.location.href = list[Math.floor(Math.random() * list.length)].url;
       } catch {
         window.location.href = '/archive/';
       }
     });
   });
 
-  // 5. Live Thing: "ورقة من الأرشيف" on homepage
-  const folioRoot = document.getElementById('live-folio');
-  if (folioRoot) {
-    const cardEl = folioRoot.querySelector('[data-folio-card]');
-    const metaEl = folioRoot.querySelector('[data-folio-meta]');
-    const titleEl = folioRoot.querySelector('[data-folio-title]');
-    const excerptEl = folioRoot.querySelector('[data-folio-excerpt]');
-    const linkEl = folioRoot.querySelector('[data-folio-link]');
-    const nextBtn = folioRoot.querySelector('[data-folio-next]');
-    const chips = [...folioRoot.querySelectorAll('[data-folio-cat]')];
+  // 5. Start from a letter.
+  const LETTER_NAMES = {
+    ا: 'الألف', ب: 'الباء', ت: 'التاء', ث: 'الثاء', ج: 'الجيم', ح: 'الحاء', خ: 'الخاء',
+    د: 'الدال', ذ: 'الذال', ر: 'الراء', ز: 'الزاي', س: 'السين', ش: 'الشين', ص: 'الصاد',
+    ض: 'الضاد', ط: 'الطاء', ظ: 'الظاء', ع: 'العين', غ: 'الغين', ف: 'الفاء', ق: 'القاف',
+    ك: 'الكاف', ل: 'اللام', م: 'الميم', ن: 'النون', ه: 'الهاء', و: 'الواو', ي: 'الياء',
+  };
+  const lettersRoot = document.querySelector('[data-letters]');
+  if (lettersRoot) {
+    const keys = [...lettersRoot.querySelectorAll('[data-harf]')];
+    const glyph = lettersRoot.querySelector('[data-plate-glyph]');
+    const title = lettersRoot.querySelector('[data-letter-title]');
+    const count = lettersRoot.querySelector('[data-letter-count]');
+    const list = lettersRoot.querySelector('[data-letter-list]');
+    const allLink = lettersRoot.querySelector('[data-letter-all]');
+    const randomBtn = lettersRoot.querySelector('[data-letter-random]');
+    let index = null;
+    let active = keys.find((k) => k.getAttribute('aria-pressed') === 'true')?.dataset.harf || 'ر';
 
-    let activeCat = 'all';
-    let lastId = null;
+    const loadIndex = async () => {
+      if (index) return index;
+      const res = await fetch('/assets/letters.json');
+      index = await res.json();
+      return index;
+    };
 
-    const showRandomFolio = async () => {
+    const select = async (harf) => {
+      active = harf;
+      keys.forEach((k) => k.setAttribute('aria-pressed', String(k.dataset.harf === harf)));
+      const name = LETTER_NAMES[harf];
+      title.textContent = `نصوص تبدأ بحرف ${name}`;
+      allLink.textContent = `كلّ نصوص حرف ${name}`;
+      allLink.href = `/archive/?harf=${encodeURIComponent(harf)}`;
+      if (reducedMotion) {
+        glyph.textContent = harf;
+      } else {
+        glyph.classList.add('is-swapping');
+        setTimeout(() => {
+          glyph.textContent = harf;
+          glyph.classList.remove('is-swapping');
+        }, 180);
+      }
       try {
-        const list = await loadFolioData();
-        const pool = activeCat === 'all' ? list : list.filter((item) => item.catSlug === activeCat);
-        const filtered = pool.length > 1 ? pool.filter((item) => item.id !== lastId) : pool;
-        if (!filtered.length) return;
-        const pick = filtered[Math.floor(Math.random() * filtered.length)];
-        lastId = pick.id;
-
-        if (!reducedMotion) {
-          cardEl.classList.add('is-swapping');
-          await new Promise((r) => setTimeout(r, 180));
-        }
-
-        titleEl.textContent = pick.title;
-        excerptEl.textContent = pick.excerpt;
-        metaEl.textContent = `${pick.author}، ${pick.category}، ${pick.dateArabic}`;
-        linkEl.setAttribute('href', pick.url);
-
-        cardEl.classList.remove('is-swapping');
+        const data = await loadIndex();
+        const items = data[harf] || [];
+        count.textContent = `${toArDigits(items.length)} ${items.length === 1 ? 'نصّ' : items.length <= 10 ? 'نصوص' : 'نصّاً'}، الأكثر قراءةً أوّلاً`;
+        list.innerHTML = items
+          .slice(0, 6)
+          .map((t) => `<li><a href="${esc(t.u)}">${esc(t.t)}</a><span>${esc(t.a)}، ${esc(t.y)}</span></li>`)
+          .join('');
       } catch {
-        // Fallback link stays usable
+        count.textContent = 'تعذّر تحميل القائمة. افتح الأرشيف لترى نصوص هذا الحرف.';
+        list.innerHTML = '';
       }
     };
 
-    chips.forEach((chip) => {
-      chip.addEventListener('click', () => {
-        activeCat = chip.getAttribute('data-folio-cat') || 'all';
-        chips.forEach((c) => c.classList.toggle('is-active', c === chip));
-        showRandomFolio();
-      });
+    keys.forEach((k) => k.addEventListener('click', () => select(k.dataset.harf)));
+    randomBtn?.addEventListener('click', () => {
+      const pool = keys.filter((k) => k.dataset.harf !== active && Number(k.dataset.count) > 0);
+      select(pool[Math.floor(Math.random() * pool.length)].dataset.harf);
     });
-
-    if (nextBtn) {
-      nextBtn.addEventListener('click', showRandomFolio);
-    }
+    lettersRoot.addEventListener('pointerenter', loadIndex, { once: true });
   }
 
-  // 6. Archive search & filters (/archive/)
+  // 6. Most read: the preview follows the title under the pointer or the focus.
+  const mr = document.querySelector('[data-mr]');
+  if (mr) {
+    const items = [...mr.querySelectorAll('[data-mr-item]')];
+    const previews = [...mr.querySelectorAll('[data-mr-preview]')];
+    const activate = (i) => {
+      items.forEach((it, n) => it.classList.toggle('is-active', n === i));
+      previews.forEach((p, n) => p.classList.toggle('is-active', n === i));
+    };
+    items.forEach((it, i) => {
+      it.addEventListener('pointerenter', () => activate(i));
+      it.addEventListener('focusin', () => activate(i));
+    });
+  }
+
+  // 7. Archive: search, section, year, order and first letter.
   const archiveControls = document.querySelector('[data-archive-controls]');
   const archiveList = document.querySelector('[data-archive-list]');
   const archiveStatus = document.querySelector('[data-archive-status]');
-
   if (archiveControls && archiveList) {
     const searchInput = document.getElementById('search-input');
     const catSelect = document.getElementById('cat-select');
     const yearSelect = document.getElementById('year-select');
     const sortSelect = document.getElementById('sort-select');
+    const harfButtons = [...archiveControls.querySelectorAll('[data-harf-filter]')];
+    let harf = 'all';
 
     const normalizeAr = (str) =>
       String(str || '')
@@ -158,39 +280,27 @@
         .toLowerCase()
         .trim();
 
-    const toArDigits = (v) => String(v).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
-
-    const esc = (s) =>
-      String(s || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-
     let indexData = null;
 
     const renderRows = (items) => {
       const shown = items.slice(0, 80);
       archiveStatus.textContent =
         items.length === 0
-          ? 'لم يُعثر على نصوص مطابقة لبحثك.'
-          : `عُثر على ${toArDigits(items.length)} نصّاً${items.length > 80 ? ' (يعرض أوّل ٨٠ نتيجة)' : ''}.`;
-
+          ? 'لا نصوص تطابق هذا البحث. جرّب كلمة أقصر أو أزل أحد المرشّحات.'
+          : `${toArDigits(items.length)} ${items.length === 1 ? 'نصّ' : items.length <= 10 ? 'نصوص' : 'نصّاً'}${items.length > 80 ? '، تظهر أوّل ٨٠ منها' : ''}.`;
       archiveList.innerHTML = shown
         .map(
           (p) => `
-        <article class="archive-row">
-          <div class="archive-row-main">
-            <h3 class="archive-row-title"><a href="${esc(p.permalink)}">${esc(p.title)}</a></h3>
-            <p class="archive-row-excerpt">${esc(p.excerpt)}</p>
-          </div>
-          <div class="archive-row-meta">
-            <a href="/author/${esc(p.authorSlug)}/">${esc(p.author)}</a>
-            ${p.cats[0] ? `<span>${esc(p.cats[0].name)}</span>` : ''}
-            <time datetime="${esc(p.date)}">${esc(p.dateArabic)}</time>
-            ${p.views > 0 ? `<span>${toArDigits(p.views.toLocaleString('en-US'))} قراءة</span>` : ''}
-          </div>
-        </article>`,
+      <article class="row">
+        <h3 class="row-title"><a href="${esc(p.permalink)}">${esc(p.title)}</a></h3>
+        <p class="row-excerpt">${esc(p.excerpt)}</p>
+        <p class="row-meta">
+          <a href="/author/${esc(p.authorSlug)}/">${esc(p.author)}</a>
+          ${p.cats[0] ? `<span>${esc(p.cats[0].name)}</span>` : ''}
+          <time datetime="${esc(p.date)}">${esc(p.dateArabic)}</time>
+          ${p.views > 0 ? `<span>${toArDigits(p.views.toLocaleString('en-US'))} قراءة</span>` : ''}
+        </p>
+      </article>`,
         )
         .join('');
     };
@@ -208,22 +318,20 @@
       let out = indexData.filter((p) => {
         if (cat !== 'all' && !p.cats.some((c) => c.slug === cat)) return false;
         if (yr !== 'all' && p.year !== yr) return false;
+        if (harf !== 'all' && p.harf !== harf) return false;
         if (q && !p.searchBlob.includes(q)) return false;
         return true;
       });
 
-      if (sort === 'oldest') {
-        out = [...out].sort((a, b) => a.date.localeCompare(b.date));
-      } else if (sort === 'views') {
-        out = [...out].sort((a, b) => b.views - a.views);
-      } else if (sort === 'comments') {
-        out = [...out].sort((a, b) => b.comments - a.comments);
-      }
+      if (sort === 'oldest') out = [...out].sort((a, b) => a.date.localeCompare(b.date));
+      else if (sort === 'views') out = [...out].sort((a, b) => b.views - a.views);
+      else if (sort === 'comments') out = [...out].sort((a, b) => b.comments - a.comments);
 
       const params = new URLSearchParams();
       if (searchInput.value.trim()) params.set('q', searchInput.value.trim());
       if (cat !== 'all') params.set('cat', cat);
       if (yr !== 'all') params.set('year', yr);
+      if (harf !== 'all') params.set('harf', harf);
       if (sort !== 'newest') params.set('sort', sort);
       const qs = params.toString();
       window.history.replaceState(null, '', qs ? `?${qs}` : window.location.pathname);
@@ -231,68 +339,61 @@
       renderRows(out);
     };
 
+    const setHarf = (value) => {
+      harf = value;
+      harfButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.harfFilter === value)));
+    };
+
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.has('q')) searchInput.value = urlParams.get('q') || '';
     if (urlParams.has('cat')) catSelect.value = urlParams.get('cat') || 'all';
     if (urlParams.has('year')) yearSelect.value = urlParams.get('year') || 'all';
     if (urlParams.has('sort')) sortSelect.value = urlParams.get('sort') || 'newest';
-
-    if (urlParams.toString()) {
-      applyFilters();
-    }
+    if (urlParams.has('harf')) setHarf(urlParams.get('harf') || 'all');
+    if (urlParams.toString()) applyFilters();
 
     searchInput.addEventListener('input', applyFilters);
     catSelect.addEventListener('change', applyFilters);
     yearSelect.addEventListener('change', applyFilters);
     sortSelect.addEventListener('change', applyFilters);
+    harfButtons.forEach((b) =>
+      b.addEventListener('click', () => {
+        setHarf(b.dataset.harfFilter);
+        applyFilters();
+      }),
+    );
   }
 
-  // 7. Article reader controls (font size & night reading mode)
-  const articleRoot = document.querySelector('[data-article-root]');
+  // 8. Reading: type size for the text, and night reading for the whole site.
   const postBody = document.querySelector('[data-post-body]');
-  if (articleRoot && postBody) {
-    let fontSize = Number(localStorage.getItem('resheh-font-px') || 21);
-    const applyFont = () => {
-      postBody.style.setProperty('--reader-font-size', `${fontSize}px`);
-    };
+  if (postBody) {
+    let fontSize = Number(localStorage.getItem('resheh-font-px') || 23);
+    const applyFont = () => postBody.style.setProperty('--reader-font-size', `${fontSize}px`);
     applyFont();
+    document.querySelector('[data-font-inc]')?.addEventListener('click', () => {
+      fontSize = Math.min(30, fontSize + 2);
+      localStorage.setItem('resheh-font-px', String(fontSize));
+      applyFont();
+    });
+    document.querySelector('[data-font-dec]')?.addEventListener('click', () => {
+      fontSize = Math.max(17, fontSize - 2);
+      localStorage.setItem('resheh-font-px', String(fontSize));
+      applyFont();
+    });
+  }
 
-    if (localStorage.getItem('resheh-reading-night') === '1') {
-      articleRoot.classList.add('reading-night');
-    }
-
-    const inc = articleRoot.querySelector('[data-font-inc]');
-    const dec = articleRoot.querySelector('[data-font-dec]');
-    const themeBtn = articleRoot.querySelector('[data-theme-toggle]');
-
-    if (inc) {
-      inc.addEventListener('click', () => {
-        fontSize = Math.min(28, fontSize + 2);
-        localStorage.setItem('resheh-font-px', String(fontSize));
-        applyFont();
-      });
-    }
-    if (dec) {
-      dec.addEventListener('click', () => {
-        fontSize = Math.max(16, fontSize - 2);
-        localStorage.setItem('resheh-font-px', String(fontSize));
-        applyFont();
-      });
-    }
-    if (themeBtn) {
-      const updateLabel = () => {
-        const isNight = articleRoot.classList.contains('reading-night');
-        themeBtn.textContent = isNight ? 'وضع الورق النّهاري' : 'وضع القراءة الليلي';
-      };
-      updateLabel();
-      themeBtn.addEventListener('click', () => {
-        articleRoot.classList.toggle('reading-night');
-        localStorage.setItem(
-          'resheh-reading-night',
-          articleRoot.classList.contains('reading-night') ? '1' : '0',
-        );
-        updateLabel();
-      });
-    }
+  const themeBtn = document.querySelector('[data-theme-toggle]');
+  if (themeBtn) {
+    const label = () => {
+      const night = root.classList.contains('night');
+      themeBtn.textContent = night ? 'القراءة النّهاريّة' : 'القراءة الليليّة';
+      themeBtn.setAttribute('aria-pressed', String(night));
+    };
+    label();
+    themeBtn.addEventListener('click', () => {
+      root.classList.toggle('night');
+      localStorage.setItem('resheh-reading-night', root.classList.contains('night') ? '1' : '0');
+      label();
+    });
   }
 })();

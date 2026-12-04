@@ -1,4 +1,5 @@
 import {
+  displayTitle,
   escapeHtml,
   formatArabicDate,
   formatArabicNumber,
@@ -161,11 +162,11 @@ export function renderHome({ posts, categories, authors, years, commentsCount, h
       </div>
       <button type="button" class="hero-next" data-hero-next>سطرٌ آخر من الأرشيف</button>
     </div>
+    <h1 class="monument frame" id="hero-title">${kashida('ريشة', { label: 'ريشة، مُجتمع الأدب العربيّ', grow: true })}</h1>
     <div class="frame hero-foot">
       <p class="hero-lead">أرشيف مُجتمع الأدب العربيّ: ${totalPostsAr} نصّاً كتبها ${totalAuthorsAr} كاتباً وكاتبة في عمّان منذ عام ٢٠١٢.</p>
       <a class="btn" href="/archive/">تصفّح الأرشيف</a>
     </div>
-    <h1 class="monument frame" id="hero-title">${kashida('ريشة', { label: 'ريشة، مُجتمع الأدب العربيّ', grow: true })}</h1>
   </section>
   ${jsonScript('hero-lines-data', heroLines)}
 
@@ -184,10 +185,7 @@ export function renderHome({ posts, categories, authors, years, commentsCount, h
 
   <section class="cats section" id="categories" aria-labelledby="cats-title">
     <div class="frame">
-      <div class="cats-head">
-        <h2 class="h-section" id="cats-title" data-reveal>الأقسام</h2>
-        <p data-reveal>يمتدّ اسم كلّ قسمٍ بقدر ما نُشر فيه.</p>
-      </div>
+      <h2 class="h-section" id="cats-title" data-reveal>الأقسام، بطول ما نُشر فيها</h2>
       <ul class="cat-lines">
         ${posterCats
           .map(
@@ -213,7 +211,7 @@ export function renderHome({ posts, categories, authors, years, commentsCount, h
 
   <section class="letters" id="letters" aria-labelledby="letters-title" data-letters>
     <div class="letters-grid">
-      <div class="letter-plate" aria-hidden="true">
+      <div class="letter-plate">
         <span class="plate-glyph" data-plate-glyph>${defaultHarf}</span>
       </div>
       <div class="letter-panel">
@@ -341,7 +339,7 @@ export function renderPost({ post, bodyHtml, author, prevPost, nextPost, related
   const cat = post.categories[0];
   const views = postViews(post);
   const isPoetry = post.categories.some((c) => c.slug === 'she3r');
-  const titleLength = [...post.title].length;
+  const titleLength = [...(displayTitle(post.title) || post.title)].length;
 
   const commentMap = new Map();
   const topComments = [];
@@ -370,18 +368,18 @@ export function renderPost({ post, bodyHtml, author, prevPost, nextPost, related
   <article class="post" data-article-root>
     <div class="frame post-grid">
       <header class="post-head">
-        <h1 class="post-title${titleLength > 34 ? ' is-long' : ''}">${escapeHtml(post.title)}</h1>
+        <h1 class="post-title${titleLength > 34 ? ' is-long' : ''}" data-reveal>${escapeHtml(displayTitle(post.title) || post.title)}</h1>
       </header>
 
       <aside class="hamish" aria-label="عن النّصّ">
         <dl class="hamish-notes">
-          <div><dt>الكاتب</dt><dd><a href="/author/${escapeHtml(post.author_nicename)}/">${escapeHtml(post.author_display_name)}</a></dd></div>
-          ${cat ? `<div><dt>القسم</dt><dd><a href="/category/${escapeHtml(cat.slug)}/">${escapeHtml(cat.name)}</a></dd></div>` : ''}
-          <div><dt>نُشر في</dt><dd><time datetime="${escapeHtml(post.date)}">${formatArabicDate(post.date)}</time></dd></div>
-          <div><dt>مدّة القراءة</dt><dd>${readingTime(post.reading_time_minutes)}</dd></div>
-          ${views > 0 ? `<div><dt>قرأه</dt><dd>${formatArabicNumber(views)} قارئ</dd></div>` : ''}
+          <div data-reveal><dt>الكاتب</dt><dd><a href="/author/${escapeHtml(post.author_nicename)}/">${escapeHtml(post.author_display_name)}</a></dd></div>
+          ${cat ? `<div data-reveal><dt>القسم</dt><dd><a href="/category/${escapeHtml(cat.slug)}/">${escapeHtml(cat.name)}</a></dd></div>` : ''}
+          <div data-reveal><dt>نُشر في</dt><dd><time datetime="${escapeHtml(post.date)}">${formatArabicDate(post.date)}</time></dd></div>
+          <div data-reveal><dt>مدّة القراءة</dt><dd>${readingTime(post.reading_time_minutes)}</dd></div>
+          ${views > 0 ? `<div data-reveal><dt>قرأه</dt><dd>${formatArabicNumber(views)} قارئ</dd></div>` : ''}
         </dl>
-        <div class="reader-tools" role="group" aria-label="أدوات القراءة">
+        <div class="reader-tools" role="group" data-reveal aria-label="أدوات القراءة">
           <button type="button" data-font-dec aria-label="تصغير الخطّ">أ−</button>
           <button type="button" data-font-inc aria-label="تكبير الخطّ">أ+</button>
           <button type="button" data-theme-toggle>القراءة الليليّة</button>
@@ -392,7 +390,7 @@ export function renderPost({ post, bodyHtml, author, prevPost, nextPost, related
         ${
           featuredImg
             ? `
-        <figure class="post-figure">
+        <figure class="post-figure" data-reveal>
           <img src="${escapeHtml(featuredImg.url)}" width="${featuredImg.width}" height="${featuredImg.height}" decoding="async" alt="${escapeHtml(post.title)}">
         </figure>`
             : ''
@@ -405,18 +403,18 @@ export function renderPost({ post, bodyHtml, author, prevPost, nextPost, related
         ${
           post.tags.length
             ? `
-        <p class="post-tags"><span>الوسوم:</span> ${post.tags.map((t) => `<a href="/tag/${t.term_id}/">${escapeHtml(t.name)}</a>`).join('، ')}</p>`
+        <p class="post-tags" data-reveal><span>الوسوم:</span> ${post.tags.map((t) => `<a href="/tag/${t.term_id}/">${escapeHtml(t.name)}</a>`).join('، ')}</p>`
             : ''
         }
 
-        <section class="author-card" aria-label="عن الكاتب">
+        <section class="author-card" aria-label="عن الكاتب" data-reveal>
           <h2 class="author-card-name"><a href="/author/${escapeHtml(post.author_nicename)}/">${escapeHtml(post.author_display_name)}</a></h2>
           <p class="author-card-count">${formatArabicNumber(author?.published_post_count || 1)} نصّاً في ريشة</p>
           ${author?.description ? `<p class="author-card-bio">${escapeHtml(author.description)}</p>` : ''}
           <a class="text-link" href="/author/${escapeHtml(post.author_nicename)}/">كلّ نصوص ${escapeHtml(post.author_display_name)}</a>
         </section>
 
-        <nav class="pager" aria-label="التنقّل بين النصوص">
+        <nav class="pager" aria-label="التنقّل بين النصوص" data-reveal>
           ${prevPost ? `<a class="pager-link pager-prev" href="${escapeHtml(prevPost.permalink_path)}/"><span class="pager-dir">النّصّ الأقدم</span><span class="pager-title">${escapeHtml(prevPost.title)}</span></a>` : '<span></span>'}
           ${nextPost ? `<a class="pager-link pager-next" href="${escapeHtml(nextPost.permalink_path)}/"><span class="pager-dir">النّصّ الأحدث</span><span class="pager-title">${escapeHtml(nextPost.title)}</span></a>` : '<span></span>'}
         </nav>
@@ -440,7 +438,7 @@ export function renderPost({ post, bodyHtml, author, prevPost, nextPost, related
             ${relatedPosts
               .map(
                 (rp) => `
-            <li><a href="${escapeHtml(rp.permalink_path)}/"><span class="related-title">${escapeHtml(rp.title)}</span><span class="related-meta">${escapeHtml(rp.author_display_name)}، ${formatArabicDate(rp.date)}</span></a></li>`,
+            <li data-reveal><a href="${escapeHtml(rp.permalink_path)}/"><span class="related-title">${escapeHtml(rp.title)}</span><span class="related-meta">${escapeHtml(rp.author_display_name)}، ${formatArabicDate(rp.date)}</span></a></li>`,
               )
               .join('')}
           </ul>
@@ -452,13 +450,13 @@ export function renderPost({ post, bodyHtml, author, prevPost, nextPost, related
   </article>`;
 }
 
-export function renderPostListRows(items) {
+export function renderPostListRows(items, { reveal = false } = {}) {
   return items
     .map((p) => {
       const catName = p.categories[0]?.name || '';
       const views = postViews(p);
       return `
-      <article class="row">
+      <article class="row"${reveal ? ' data-reveal' : ''}>
         <h3 class="row-title"><a href="${escapeHtml(p.permalink_path)}/">${escapeHtml(p.title)}</a></h3>
         <p class="row-excerpt">${escapeHtml(makeExcerpt(p.content_clean_urls, 160))}</p>
         <p class="row-meta">
@@ -474,7 +472,7 @@ export function renderPostListRows(items) {
 
 function listHeading(heading) {
   const stretch = [...heading].length <= 16 && kashidaSplit(heading);
-  return `<h1 class="list-title${stretch ? ' is-stretched' : ''}">${stretch ? kashida(heading, { grow: true }) : escapeHtml(heading)}</h1>`;
+  return `<h1 class="list-title${stretch ? ' is-stretched' : ''}" data-reveal>${stretch ? kashida(heading, { grow: true }) : escapeHtml(heading)}</h1>`;
 }
 
 export function renderListPage({ heading, subtitle, items, filtersHtml = '', body = '' }) {
@@ -483,17 +481,17 @@ export function renderListPage({ heading, subtitle, items, filtersHtml = '', bod
     <div class="frame">
       <header class="list-head">
         ${listHeading(heading)}
-        ${subtitle ? `<p class="list-sub">${escapeHtml(subtitle)}</p>` : ''}
+        ${subtitle ? `<p class="list-sub" data-reveal>${escapeHtml(subtitle)}</p>` : ''}
       </header>
       ${filtersHtml}
-      ${body || `<div class="rows" data-archive-list>${renderPostListRows(items)}</div>`}
+      ${body || `<div class="rows" data-archive-list>${renderPostListRows(items, { reveal: true })}</div>`}
     </div>
   </section>`;
 }
 
 export function renderArchivePage({ posts, categories, years }) {
   const filtersHtml = `
-  <div class="archive-tools" data-archive-controls>
+  <div class="archive-tools" data-archive-controls data-reveal>
     <div class="archive-fields">
       <div class="field field-search">
         <label for="search-input">ابحث في العناوين والنّصوص وأسماء الكُتّاب</label>
@@ -563,15 +561,15 @@ export function renderAuthorsDirectory({ authors }) {
   });
 
   const body = `
-      <nav class="index-rail" aria-label="انتقل إلى حرف">
+      <nav class="index-rail" aria-label="انتقل إلى حرف" data-reveal>
         ${keys.map((k) => `<a href="#harf-${encodeURIComponent(k)}">${k === 'لاتيني' ? 'A–Z' : k}</a>`).join('')}
       </nav>
       <div class="name-index">
         ${keys
           .map(
             (k) => `
-        <section class="index-group" id="harf-${escapeHtml(k)}" aria-label="${k === 'لاتيني' ? 'أسماء بالحروف اللاتينيّة' : `حرف ${escapeHtml(LETTER_NAMES[k] || k)}`}">
-          <h2 class="index-letter">${k === 'لاتيني' ? 'A–Z' : k}</h2>
+        <section class="index-group" data-reveal id="harf-${escapeHtml(k)}" aria-label="${k === 'لاتيني' ? 'أسماء بالحروف اللاتينيّة' : `حرف ${escapeHtml(LETTER_NAMES[k] || k)}`}">
+          <h2 class="index-letter${k === 'لاتيني' ? ' is-latin' : ''}">${k === 'لاتيني' ? 'A–Z' : k}</h2>
           <ul class="index-names">
             ${groups
               .get(k)
@@ -579,7 +577,7 @@ export function renderAuthorsDirectory({ authors }) {
               .map(
                 (a) => `<li><a href="/author/${escapeHtml(a.nicename)}/"><span class="index-name">${escapeHtml(a.display_name)}</span><span class="index-count">${formatArabicNumber(a.published_post_count)}</span></a></li>`,
               )
-              .join('')}
+              .join('\n')}
           </ul>
         </section>`,
           )
@@ -596,12 +594,15 @@ export function renderAuthorsDirectory({ authors }) {
 export function renderTagsDirectory({ tags }) {
   const activeTags = [...tags].filter((t) => t.published_count > 0).sort((a, b) => b.published_count - a.published_count);
   const tier = (n) => (n >= 12 ? 'tag-1' : n >= 4 ? 'tag-2' : 'tag-3');
+  const field = (list, reveal) =>
+    list
+      .map((t) => `<a class="${tier(t.published_count)}" href="/tag/${t.term_id}/"${reveal ? ' data-reveal' : ''}>${escapeHtml(t.name)}<span> ${formatArabicNumber(t.published_count)}</span></a>`)
+      .join('<span class="tag-sep" aria-hidden="true">، </span>');
+  const major = activeTags.filter((t) => t.published_count >= 4);
+  const minor = activeTags.filter((t) => t.published_count < 4);
   const body = `
-      <p class="tag-field">
-        ${activeTags
-          .map((t) => `<a class="${tier(t.published_count)}" href="/tag/${t.term_id}/">${escapeHtml(t.name)}<span> ${formatArabicNumber(t.published_count)}</span></a>`)
-          .join('<span class="tag-sep" aria-hidden="true">، </span>')}
-      </p>`;
+      <p class="tag-field">${field(major, true)}</p>
+      <p class="tag-field" data-reveal>${field(minor, false)}</p>`;
   return renderListPage({
     heading: 'الوسوم',
     subtitle: `${formatArabicNumber(activeTags.length)} وسماً تربط موضوعات النّصوص. يكبر الوسم كلّما كثرت نصوصه.`,
@@ -636,34 +637,47 @@ export function renderStaticPage({ page, bodyHtml }) {
   <article class="post">
     <div class="frame post-grid">
       <header class="post-head">
-        <h1 class="post-title">${escapeHtml(page.title)}</h1>
+        <h1 class="post-title" data-reveal>${escapeHtml(page.title)}</h1>
       </header>
       <aside class="hamish" aria-label="عن الصّفحة">
         <dl class="hamish-notes">
-          <div><dt>كُتبت في</dt><dd><time datetime="${escapeHtml(page.date)}">${formatArabicDate(page.date)}</time></dd></div>
+          <div data-reveal><dt>كُتبت في</dt><dd><time datetime="${escapeHtml(page.date)}">${formatArabicDate(page.date)}</time></dd></div>
         </dl>
       </aside>
       <div class="post-main">
         <div class="post-body">
-          ${bodyHtml}
+          ${bodyHtml.replace(/<(p|h[2-4]|ul|ol|blockquote)(?=[\s>])/g, '<$1 data-reveal')}
         </div>
       </div>
     </div>
   </article>`;
 }
 
-export function render404() {
+export function render404({ mostRead = [] } = {}) {
   return `
   <section class="list-page">
     <div class="frame">
       <header class="list-head">
-        <h1 class="list-title">هذه الصّفحة ليست في الأرشيف</h1>
-        <p class="list-sub">ربّما تغيّر الرّابط حين نُقل الموقع. ابحث عن النّصّ في الأرشيف، أو ابدأ بنصٍّ عشوائي.</p>
+        <h1 class="list-title" data-reveal>هذه الصّفحة ليست في الأرشيف</h1>
+        <p class="list-sub" data-reveal>ربّما تغيّر الرّابط حين نُقل الموقع. ابحث عن النّصّ في الأرشيف، أو ابدأ بنصٍّ عشوائي.</p>
       </header>
-      <p class="actions-row">
+      <p class="actions-row" data-reveal>
         <a class="btn" href="/archive/">ابحث في الأرشيف</a>
         <button type="button" class="text-link" data-random-post>نصّ عشوائي</button>
       </p>
+      ${
+        mostRead.length
+          ? `
+      <section class="lost-list" aria-labelledby="lost-title">
+        <h2 class="h-sub" id="lost-title" data-reveal>أو اقرأ ما قرأه الجميع</h2>
+        <ol>
+          ${mostRead
+            .map((p) => `<li data-reveal><a href="${escapeHtml(p.permalink)}"><span class="lost-title">${escapeHtml(p.title)}</span><span class="lost-meta">${escapeHtml(p.authorName)}</span></a></li>`)
+            .join('')}
+        </ol>
+      </section>`
+          : ''
+      }
     </div>
   </section>`;
 }
