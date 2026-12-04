@@ -1,0 +1,6 @@
+*.wpress
+wp_archive/
+export/
+dist/
+.taste-skill/
+.DS_Store
