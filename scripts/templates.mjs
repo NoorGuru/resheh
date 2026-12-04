@@ -12,10 +12,15 @@ import {
   toArabicDigits,
 } from './content-clean.mjs';
 
-const SITE = { posts: 620 };
+const SITE = { posts: 620, basePath: '', siteUrl: 'https://www.resheh.com' };
 
 export function configureSite(values) {
   Object.assign(SITE, values);
+}
+
+export function withBase(path) {
+  const clean = path.startsWith('/') ? path : `/${path}`;
+  return `${SITE.basePath}${clean}`;
 }
 
 // A word stretched by kashida to the width of its box. The tatweel run is clipped by CSS,
@@ -52,25 +57,26 @@ export function renderLayout({
 }) {
   const fullTitle = title === 'ريشة' ? 'ريشة، مُجتمع الأدب العربيّ منذ ٢٠١٢' : `${title} | ريشة`;
   const desc = description || `أرشيف مجتمع الأدب العربيّ ريشة: ${formatArabicNumber(SITE.posts)} نصّاً أدبيّاً من عمّان والعالم العربيّ.`;
-  const canonicalUrl = `https://www.resheh.com${canonicalPath}`;
+  const canonicalUrl = `${SITE.siteUrl}${canonicalPath}`;
+  const ogImageUrl = ogImage.startsWith('http') ? ogImage : `${SITE.siteUrl}${ogImage.startsWith('/') ? ogImage : `/${ogImage}`}`;
 
   return `<!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-base="${escapeHtml(SITE.basePath)}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeHtml(fullTitle)}</title>
   <meta name="description" content="${escapeHtml(desc)}">
   <link rel="canonical" href="${escapeHtml(canonicalUrl)}">
-  <link rel="icon" type="image/png" href="/assets/img/favicon.png">
-  <link rel="alternate" type="application/rss+xml" title="ريشة، مُجتمع الأدب العربيّ" href="/rss.xml">
+  <link rel="icon" type="image/png" href="${escapeHtml(withBase('/assets/img/favicon.png'))}">
+  <link rel="alternate" type="application/rss+xml" title="ريشة، مُجتمع الأدب العربيّ" href="${escapeHtml(withBase('/rss.xml'))}">
   <meta name="theme-color" content="#1c1915">
   <meta property="og:locale" content="ar_AR">
   <meta property="og:type" content="website">
   <meta property="og:title" content="${escapeHtml(fullTitle)}">
   <meta property="og:description" content="${escapeHtml(desc)}">
   <meta property="og:url" content="${escapeHtml(canonicalUrl)}">
-  <meta property="og:image" content="${escapeHtml(ogImage)}">
+  <meta property="og:image" content="${escapeHtml(ogImageUrl)}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Markazi+Text:wght@400..700&family=Reem+Kufi:wght@400..700&display=swap" rel="stylesheet">
@@ -78,18 +84,18 @@ export function renderLayout({
     document.documentElement.classList.add('js-ready');
     try { if (localStorage.getItem('resheh-reading-night') === '1') document.documentElement.classList.add('night'); } catch (e) {}
   </script>
-  <link rel="stylesheet" href="/assets/styles.css">
+  <link rel="stylesheet" href="${escapeHtml(withBase('/assets/styles.css'))}">
 </head>
 <body class="${escapeHtml(bodyClass)}">
   <a class="skip-link" href="#main">تخطّ إلى المحتوى</a>
   <header class="site-header" id="top">
     <div class="bar">
-      <a class="wordmark" href="/" aria-label="ريشة، الصفحة الرئيسية">ريشة</a>
+      <a class="wordmark" href="${escapeHtml(withBase('/'))}" aria-label="ريشة، الصفحة الرئيسية">ريشة</a>
       <nav class="site-nav" aria-label="التّنقّل الرّئيسي">
-        <a href="/archive/">الأرشيف</a>
-        <a href="/#categories" class="nav-optional">الأقسام</a>
-        <a href="/authors/">الكُتّاب</a>
-        <a href="/about/">عن ريشة</a>
+        <a href="${escapeHtml(withBase('/archive/'))}">الأرشيف</a>
+        <a href="${escapeHtml(withBase('/#categories'))}" class="nav-optional">الأقسام</a>
+        <a href="${escapeHtml(withBase('/authors/'))}">الكُتّاب</a>
+        <a href="${escapeHtml(withBase('/about/'))}">عن ريشة</a>
         <button type="button" class="nav-action" data-random-post>نصّ عشوائي</button>
       </nav>
     </div>
@@ -106,12 +112,12 @@ export function renderLayout({
         <button type="button" class="btn" data-random-post>اقرأ نصّاً عشوائياً</button>
       </div>
       <ul class="footer-links">
-        <li><a href="/archive/">الأرشيف الكامل</a></li>
-        <li><a href="/authors/">سجلّ الكُتّاب</a></li>
-        <li><a href="/tags/">الوسوم</a></li>
-        <li><a href="/daleel/">دليل الكاتب</a></li>
-        <li><a href="/about/">حكاية ريشة</a></li>
-        <li><a href="/rss.xml">خلاصة RSS</a></li>
+        <li><a href="${escapeHtml(withBase('/archive/'))}">الأرشيف الكامل</a></li>
+        <li><a href="${escapeHtml(withBase('/authors/'))}">سجلّ الكُتّاب</a></li>
+        <li><a href="${escapeHtml(withBase('/tags/'))}">الوسوم</a></li>
+        <li><a href="${escapeHtml(withBase('/daleel/'))}">دليل الكاتب</a></li>
+        <li><a href="${escapeHtml(withBase('/about/'))}">حكاية ريشة</a></li>
+        <li><a href="${escapeHtml(withBase('/rss.xml'))}">خلاصة RSS</a></li>
       </ul>
     </div>
     <div class="frame footer-legal">
@@ -121,7 +127,7 @@ export function renderLayout({
     <p class="footer-name" aria-hidden="true">${kashida('ريشة', { grow: true })}</p>
   </footer>
 
-  <script src="/assets/app.js" defer></script>
+  <script src="${escapeHtml(withBase('/assets/app.js'))}" defer></script>
 </body>
 </html>`;
 }
@@ -165,7 +171,7 @@ export function renderHome({ posts, categories, authors, years, commentsCount, h
     <h1 class="monument frame" id="hero-title">${kashida('ريشة', { label: 'ريشة، مُجتمع الأدب العربيّ', grow: true })}</h1>
     <div class="frame hero-foot">
       <p class="hero-lead">أرشيف مُجتمع الأدب العربيّ: ${totalPostsAr} نصّاً كتبها ${totalAuthorsAr} كاتباً وكاتبة في عمّان منذ عام ٢٠١٢.</p>
-      <a class="btn" href="/archive/">تصفّح الأرشيف</a>
+      <a class="btn" href="${escapeHtml(withBase('/archive/'))}">تصفّح الأرشيف</a>
     </div>
   </section>
   ${jsonScript('hero-lines-data', heroLines)}
@@ -191,7 +197,7 @@ export function renderHome({ posts, categories, authors, years, commentsCount, h
           .map(
             (cat) => `
         <li data-reveal>
-          <a class="cat-line" href="/category/${escapeHtml(cat.slug)}/" style="--share:${(cat.published_count / maxCat).toFixed(3)}">
+          <a class="cat-line" href="${escapeHtml(withBase(`/category/${cat.slug}/`))}" style="--share:${(cat.published_count / maxCat).toFixed(3)}">
             <span class="cat-name">${kashida(cat.name, { grow: true })}</span>
             <span class="cat-count">${formatArabicNumber(cat.published_count)} نصّاً</span>
           </a>
@@ -202,7 +208,7 @@ export function renderHome({ posts, categories, authors, years, commentsCount, h
       ${
         minorCats.length
           ? `<p class="cats-minor" data-reveal>وأبوابٌ أصغر: ${minorCats
-              .map((c) => `<a href="/category/${escapeHtml(c.slug)}/">${escapeHtml(c.name)}</a> (${formatArabicNumber(c.published_count)})`)
+              .map((c) => `<a href="${escapeHtml(withBase(`/category/${c.slug}/`))}">${escapeHtml(c.name)}</a> (${formatArabicNumber(c.published_count)})`)
               .join('، ')}.</p>`
           : ''
       }
@@ -236,7 +242,7 @@ export function renderHome({ posts, categories, authors, years, commentsCount, h
         </div>
         <div class="letter-actions">
           <button type="button" class="cell cell-ink" data-letter-random>حرفٌ عشوائي</button>
-          <a class="cell cell-tone" data-letter-all href="/archive/?harf=${encodeURIComponent(defaultHarf)}">كلّ نصوص حرف ${LETTER_NAMES[defaultHarf]}</a>
+          <a class="cell cell-tone" data-letter-all href="${escapeHtml(withBase(`/archive/?harf=${encodeURIComponent(defaultHarf)}`))}">كلّ نصوص حرف ${LETTER_NAMES[defaultHarf]}</a>
         </div>
       </div>
     </div>
@@ -251,8 +257,8 @@ export function renderHome({ posts, categories, authors, years, commentsCount, h
             .map(
               (y) => `
           <div class="season" data-reveal>
-            <dt><a href="/year/${y.year}/">${toArabicDigits(y.year)}</a></dt>
-            <dd><a href="/year/${y.year}/">${formatArabicNumber(y.count)} ${y.count === 1 ? 'نصّ' : y.count <= 10 ? 'نصوص' : 'نصّاً'}.</a> ${escapeHtml(y.note)}</dd>
+            <dt><a href="${escapeHtml(withBase(`/year/${y.year}/`))}">${toArabicDigits(y.year)}</a></dt>
+            <dd><a href="${escapeHtml(withBase(`/year/${y.year}/`))}">${formatArabicNumber(y.count)} ${y.count === 1 ? 'نصّ' : y.count <= 10 ? 'نصوص' : 'نصّاً'}.</a> ${escapeHtml(y.note)}</dd>
           </div>`,
             )
             .join('')}
@@ -311,7 +317,7 @@ export function renderHome({ posts, categories, authors, years, commentsCount, h
         <blockquote class="about-quote" data-reveal>
           <p>«ريشة هي فكرة أتت لدعم أشكال الأدب العربيّ كافّة، نثرٌ وشعر. بأقلامٍ فتيّةٍ شابّة أتينا بهذه الفكرة من قلب الجامعة الأردنيّة كطلّاب.»</p>
         </blockquote>
-        <a class="text-link" href="/about/" data-reveal>اقرأ الحكاية كاملة</a>
+        <a class="text-link" href="${escapeHtml(withBase('/about/'))}" data-reveal>اقرأ الحكاية كاملة</a>
       </div>
     </div>
     <div class="frame about-row about-writers">
@@ -323,14 +329,14 @@ export function renderHome({ posts, categories, authors, years, commentsCount, h
         <ul>
           ${col
             .map(
-              (a) => `<li><a href="/author/${escapeHtml(a.nicename)}/"><span>${escapeHtml(a.display_name)}</span><span>${formatArabicNumber(a.published_post_count)}</span></a></li>`,
+              (a) => `<li><a href="${escapeHtml(withBase(`/author/${a.nicename}/`))}"><span>${escapeHtml(a.display_name)}</span><span>${formatArabicNumber(a.published_post_count)}</span></a></li>`,
             )
             .join('')}
         </ul>`,
           )
           .join('')}
       </div>
-      <a class="text-link writers-all" href="/authors/" data-reveal>سجلّ الكُتّاب الكامل (${totalAuthorsAr})</a>
+      <a class="text-link writers-all" href="${escapeHtml(withBase('/authors/'))}" data-reveal>سجلّ الكُتّاب الكامل (${totalAuthorsAr})</a>
     </div>
   </section>`;
 }
@@ -373,8 +379,8 @@ export function renderPost({ post, bodyHtml, author, prevPost, nextPost, related
 
       <aside class="hamish" aria-label="عن النّصّ">
         <dl class="hamish-notes">
-          <div data-reveal><dt>الكاتب</dt><dd><a href="/author/${escapeHtml(post.author_nicename)}/">${escapeHtml(post.author_display_name)}</a></dd></div>
-          ${cat ? `<div data-reveal><dt>القسم</dt><dd><a href="/category/${escapeHtml(cat.slug)}/">${escapeHtml(cat.name)}</a></dd></div>` : ''}
+          <div data-reveal><dt>الكاتب</dt><dd><a href="${escapeHtml(withBase(`/author/${post.author_nicename}/`))}">${escapeHtml(post.author_display_name)}</a></dd></div>
+          ${cat ? `<div data-reveal><dt>القسم</dt><dd><a href="${escapeHtml(withBase(`/category/${cat.slug}/`))}">${escapeHtml(cat.name)}</a></dd></div>` : ''}
           <div data-reveal><dt>نُشر في</dt><dd><time datetime="${escapeHtml(post.date)}">${formatArabicDate(post.date)}</time></dd></div>
           <div data-reveal><dt>مدّة القراءة</dt><dd>${readingTime(post.reading_time_minutes)}</dd></div>
           ${views > 0 ? `<div data-reveal><dt>قرأه</dt><dd>${formatArabicNumber(views)} قارئ</dd></div>` : ''}
@@ -403,20 +409,20 @@ export function renderPost({ post, bodyHtml, author, prevPost, nextPost, related
         ${
           post.tags.length
             ? `
-        <p class="post-tags" data-reveal><span>الوسوم:</span> ${post.tags.map((t) => `<a href="/tag/${t.term_id}/">${escapeHtml(t.name)}</a>`).join('، ')}</p>`
+        <p class="post-tags" data-reveal><span>الوسوم:</span> ${post.tags.map((t) => `<a href="${escapeHtml(withBase(`/tag/${t.term_id}/`))}">${escapeHtml(t.name)}</a>`).join('، ')}</p>`
             : ''
         }
 
         <section class="author-card" aria-label="عن الكاتب" data-reveal>
-          <h2 class="author-card-name"><a href="/author/${escapeHtml(post.author_nicename)}/">${escapeHtml(post.author_display_name)}</a></h2>
+          <h2 class="author-card-name"><a href="${escapeHtml(withBase(`/author/${post.author_nicename}/`))}">${escapeHtml(post.author_display_name)}</a></h2>
           <p class="author-card-count">${formatArabicNumber(author?.published_post_count || 1)} نصّاً في ريشة</p>
           ${author?.description ? `<p class="author-card-bio">${escapeHtml(author.description)}</p>` : ''}
-          <a class="text-link" href="/author/${escapeHtml(post.author_nicename)}/">كلّ نصوص ${escapeHtml(post.author_display_name)}</a>
+          <a class="text-link" href="${escapeHtml(withBase(`/author/${post.author_nicename}/`))}">كلّ نصوص ${escapeHtml(post.author_display_name)}</a>
         </section>
 
         <nav class="pager" aria-label="التنقّل بين النصوص" data-reveal>
-          ${prevPost ? `<a class="pager-link pager-prev" href="${escapeHtml(prevPost.permalink_path)}/"><span class="pager-dir">النّصّ الأقدم</span><span class="pager-title">${escapeHtml(prevPost.title)}</span></a>` : '<span></span>'}
-          ${nextPost ? `<a class="pager-link pager-next" href="${escapeHtml(nextPost.permalink_path)}/"><span class="pager-dir">النّصّ الأحدث</span><span class="pager-title">${escapeHtml(nextPost.title)}</span></a>` : '<span></span>'}
+          ${prevPost ? `<a class="pager-link pager-prev" href="${escapeHtml(withBase(`${prevPost.permalink_path}/`))}"><span class="pager-dir">النّصّ الأقدم</span><span class="pager-title">${escapeHtml(prevPost.title)}</span></a>` : '<span></span>'}
+          ${nextPost ? `<a class="pager-link pager-next" href="${escapeHtml(withBase(`${nextPost.permalink_path}/`))}"><span class="pager-dir">النّصّ الأحدث</span><span class="pager-title">${escapeHtml(nextPost.title)}</span></a>` : '<span></span>'}
         </nav>
 
         ${
@@ -438,7 +444,7 @@ export function renderPost({ post, bodyHtml, author, prevPost, nextPost, related
             ${relatedPosts
               .map(
                 (rp) => `
-            <li data-reveal><a href="${escapeHtml(rp.permalink_path)}/"><span class="related-title">${escapeHtml(rp.title)}</span><span class="related-meta">${escapeHtml(rp.author_display_name)}، ${formatArabicDate(rp.date)}</span></a></li>`,
+            <li data-reveal><a href="${escapeHtml(withBase(`${rp.permalink_path}/`))}"><span class="related-title">${escapeHtml(rp.title)}</span><span class="related-meta">${escapeHtml(rp.author_display_name)}، ${formatArabicDate(rp.date)}</span></a></li>`,
               )
               .join('')}
           </ul>
@@ -457,10 +463,10 @@ export function renderPostListRows(items, { reveal = false } = {}) {
       const views = postViews(p);
       return `
       <article class="row"${reveal ? ' data-reveal' : ''}>
-        <h3 class="row-title"><a href="${escapeHtml(p.permalink_path)}/">${escapeHtml(p.title)}</a></h3>
+        <h3 class="row-title"><a href="${escapeHtml(withBase(`${p.permalink_path}/`))}">${escapeHtml(p.title)}</a></h3>
         <p class="row-excerpt">${escapeHtml(makeExcerpt(p.content_clean_urls, 160))}</p>
         <p class="row-meta">
-          <a href="/author/${escapeHtml(p.author_nicename)}/">${escapeHtml(p.author_display_name)}</a>
+          <a href="${escapeHtml(withBase(`/author/${p.author_nicename}/`))}">${escapeHtml(p.author_display_name)}</a>
           ${catName ? `<span>${escapeHtml(catName)}</span>` : ''}
           <time datetime="${escapeHtml(p.date)}">${formatArabicDate(p.date)}</time>
           ${views > 0 ? `<span>${formatArabicNumber(views)} قراءة</span>` : ''}
@@ -575,7 +581,7 @@ export function renderAuthorsDirectory({ authors }) {
               .get(k)
               .sort((a, b) => collator.compare(a.sortName, b.sortName))
               .map(
-                (a) => `<li><a href="/author/${escapeHtml(a.nicename)}/"><span class="index-name">${escapeHtml(a.display_name)}</span><span class="index-count">${formatArabicNumber(a.published_post_count)}</span></a></li>`,
+                (a) => `<li><a href="${escapeHtml(withBase(`/author/${a.nicename}/`))}"><span class="index-name">${escapeHtml(a.display_name)}</span><span class="index-count">${formatArabicNumber(a.published_post_count)}</span></a></li>`,
               )
               .join('\n')}
           </ul>
@@ -596,7 +602,7 @@ export function renderTagsDirectory({ tags }) {
   const tier = (n) => (n >= 12 ? 'tag-1' : n >= 4 ? 'tag-2' : 'tag-3');
   const field = (list, reveal) =>
     list
-      .map((t) => `<a class="${tier(t.published_count)}" href="/tag/${t.term_id}/"${reveal ? ' data-reveal' : ''}>${escapeHtml(t.name)}<span> ${formatArabicNumber(t.published_count)}</span></a>`)
+      .map((t) => `<a class="${tier(t.published_count)}" href="${escapeHtml(withBase(`/tag/${t.term_id}/`))}"${reveal ? ' data-reveal' : ''}>${escapeHtml(t.name)}<span> ${formatArabicNumber(t.published_count)}</span></a>`)
       .join('<span class="tag-sep" aria-hidden="true">، </span>');
   const major = activeTags.filter((t) => t.published_count >= 4);
   const minor = activeTags.filter((t) => t.published_count < 4);
@@ -662,7 +668,7 @@ export function render404({ mostRead = [] } = {}) {
         <p class="list-sub" data-reveal>ربّما تغيّر الرّابط حين نُقل الموقع. ابحث عن النّصّ في الأرشيف، أو ابدأ بنصٍّ عشوائي.</p>
       </header>
       <p class="actions-row" data-reveal>
-        <a class="btn" href="/archive/">ابحث في الأرشيف</a>
+        <a class="btn" href="${escapeHtml(withBase('/archive/'))}">ابحث في الأرشيف</a>
         <button type="button" class="text-link" data-random-post>نصّ عشوائي</button>
       </p>
       ${

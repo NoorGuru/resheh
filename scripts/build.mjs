@@ -26,12 +26,18 @@ import {
   renderTagsDirectory,
 } from './templates.mjs';
 
+function normalizeBasePath(raw) {
+  const trimmed = String(raw || '').trim().replace(/^\/+|\/+$/g, '');
+  return trimmed ? `/${trimmed}` : '';
+}
+
 const t0 = performance.now();
 const ROOT = resolve('.');
 const DATA_DIR = join(ROOT, 'data');
 const SITE_SRC = join(ROOT, 'site');
 const IMG_SRC = join(SITE_SRC, 'img');
 const DIST = join(ROOT, 'dist');
+const BASE_PATH = normalizeBasePath(process.env.BASE_PATH);
 
 // Clean rebuild
 rmSync(DIST, { recursive: true, force: true });
@@ -43,7 +49,8 @@ const pages = JSON.parse(readFileSync(join(DATA_DIR, 'pages.json'), 'utf8'));
 const authors = JSON.parse(readFileSync(join(DATA_DIR, 'authors.json'), 'utf8'));
 const taxonomies = JSON.parse(readFileSync(join(DATA_DIR, 'taxonomies.json'), 'utf8'));
 const siteMeta = JSON.parse(readFileSync(join(DATA_DIR, 'site.json'), 'utf8'));
-configureSite({ posts: posts.length });
+const SITE_URL = String(process.env.SITE_URL || siteMeta.site_url || 'https://www.resheh.com').replace(/\/+$/, '');
+configureSite({ posts: posts.length, basePath: BASE_PATH, siteUrl: SITE_URL });
 
 // Copy verified archival images from wp_archive/uploads
 const ASSETS_TO_COPY = [
@@ -170,7 +177,8 @@ for (const asset of ASSETS_TO_COPY) {
     copyFileSync(from, to);
   }
   imageMap.set(asset.wpKey, {
-    url: `/assets/img/${asset.dest}`,
+    url: `${BASE_PATH}/assets/img/${asset.dest}`,
+    rawUrl: `/assets/img/${asset.dest}`,
     width: asset.width,
     height: asset.height,
   });
@@ -255,7 +263,7 @@ const categoriesEnriched = (taxonomies.category || [])
       .slice(0, 7)
       .map((hp) => ({
         title: hp.title,
-        permalink: `${hp.permalink_path}/`,
+        permalink: `${BASE_PATH}${hp.permalink_path}/`,
         author: hp.author_display_name,
         year: String(hp.date).slice(0, 4),
       }));
@@ -292,7 +300,7 @@ const searchIndex = posts.map((p) => ({
   id: p.id,
   title: p.title,
   excerpt: makeExcerpt(p.content_clean_urls, 160),
-  permalink: `${p.permalink_path}/`,
+  permalink: `${BASE_PATH}${p.permalink_path}/`,
   date: p.date,
   dateArabic: formatArabicDate(p.date),
   year: String(p.date).slice(0, 4),
@@ -315,7 +323,7 @@ const folioItems = posts.map((p) => ({
   title: p.title,
   excerpt: makeExcerpt(p.content_clean_urls, 250),
   author: p.author_display_name,
-  url: `${p.permalink_path}/`,
+  url: `${BASE_PATH}${p.permalink_path}/`,
   category: p.categories[0]?.name || 'نصوص',
   catSlug: p.categories[0]?.slug || 'all',
   dateArabic: formatArabicDate(p.date),
@@ -330,7 +338,7 @@ for (const p of byViews) {
   if (!l || !lettersIndex[l]) continue;
   lettersIndex[l].push({
     t: displayTitle(p.title) || p.title,
-    u: `${p.permalink_path}/`,
+    u: `${BASE_PATH}${p.permalink_path}/`,
     a: p.author_display_name,
     y: toArabicDigits(String(p.date).slice(0, 4)),
   });
@@ -348,7 +356,7 @@ const heroLines = byViews
     ...line,
     title: displayTitle(p.title) || p.title,
     author: p.author_display_name,
-    url: `${p.permalink_path}/`,
+    url: `${BASE_PATH}${p.permalink_path}/`,
   }));
 
 // The most read texts, with the short form of a title where the original runs long
@@ -360,7 +368,7 @@ const SHORT_TITLES = {
 const mostRead = byViews.slice(0, 7).map((p) => ({
   id: p.id,
   title: SHORT_TITLES[p.id] || displayTitle(p.title) || p.title,
-  permalink: `${p.permalink_path}/`,
+  permalink: `${BASE_PATH}${p.permalink_path}/`,
   authorName: p.author_display_name,
   categoryName: p.categories[0]?.name || 'خواطر',
   year: String(p.date).slice(0, 4),
@@ -403,7 +411,7 @@ for (let i = 0; i < posts.length; i++) {
   const prevPost = i + 1 < posts.length ? posts[i + 1] : null;
   const nextPost = i - 1 >= 0 ? posts[i - 1] : null;
   const isPoetry = post.categories.some((c) => c.slug === 'she3r');
-  const bodyHtml = cleanPostHtml(post.content_clean_urls, { isPoetry, imageMap });
+  const bodyHtml = cleanPostHtml(post.content_clean_urls, { isPoetry, imageMap, basePath: BASE_PATH });
 
   let featuredImg = null;
   const attPath = post.featured_image?.attached_file;
@@ -434,7 +442,7 @@ for (let i = 0; i < posts.length; i++) {
       description: makeExcerpt(post.content_clean_urls, 155),
       canonicalPath: `${post.permalink_path}/`,
       bodyClass: 'page-post',
-      ogImage: featuredImg?.url || '/assets/img/resheh-card-legacy.jpg',
+      ogImage: featuredImg?.rawUrl || '/assets/img/resheh-card-legacy.jpg',
       content: postHtml,
       siteMeta,
     }),
@@ -571,7 +579,7 @@ if (aboutPage) {
       bodyClass: 'page-post',
       content: renderStaticPage({
         page: aboutPage,
-        bodyHtml: cleanPostHtml(aboutPage.content_clean_urls, { imageMap }),
+        bodyHtml: cleanPostHtml(aboutPage.content_clean_urls, { imageMap, basePath: BASE_PATH }),
       }),
       siteMeta,
     }),
@@ -589,7 +597,7 @@ if (daleelPage) {
       bodyClass: 'page-post',
       content: renderStaticPage({
         page: daleelPage,
-        bodyHtml: cleanPostHtml(daleelPage.content_clean_urls, { imageMap }),
+        bodyHtml: cleanPostHtml(daleelPage.content_clean_urls, { imageMap, basePath: BASE_PATH }),
       }),
       siteMeta,
     }),
@@ -616,8 +624,8 @@ const rssItems = posts
     (p) => `
     <item>
       <title>${escapeHtml(p.title)}</title>
-      <link>https://www.resheh.com${escapeHtml(p.permalink_path)}/</link>
-      <guid>https://www.resheh.com${escapeHtml(p.permalink_path)}/</guid>
+      <link>${escapeHtml(SITE_URL)}${escapeHtml(p.permalink_path)}/</link>
+      <guid>${escapeHtml(SITE_URL)}${escapeHtml(p.permalink_path)}/</guid>
       <pubDate>${new Date(p.date_gmt || p.date).toUTCString()}</pubDate>
       <description>${escapeHtml(makeExcerpt(p.content_clean_urls, 260))}</description>
     </item>`,
@@ -630,7 +638,7 @@ writeFileSync(
 <rss version="2.0">
   <channel>
     <title>ريشة، مُجتمع الأدب العربيّ</title>
-    <link>https://www.resheh.com/</link>
+    <link>${escapeHtml(SITE_URL)}/</link>
     <description>أرشيف مجتمع الأدب العربيّ ريشة منذ عام ٢٠١٢</description>
     <language>ar</language>${rssItems}
   </channel>
@@ -655,12 +663,12 @@ writeFileSync(
   join(DIST, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${sitemapUrls.map((u) => `  <url><loc>https://www.resheh.com${escapeHtml(u)}</loc></url>`).join('\n')}
+${sitemapUrls.map((u) => `  <url><loc>${escapeHtml(SITE_URL)}${escapeHtml(u)}</loc></url>`).join('\n')}
 </urlset>`,
   'utf8',
 );
 
 const elapsedMs = Math.round(performance.now() - t0);
 console.log(
-  `Built Resheh archive in ${elapsedMs}ms: ${posts.length} posts, ${categoriesEnriched.length} categories, ${postsByAuthor.size} authors, ${tagsEnriched.length} tags, ${yearsEnriched.length} years.`,
+  `Built Resheh archive in ${elapsedMs}ms${BASE_PATH ? ` (basePath: ${BASE_PATH})` : ''}: ${posts.length} posts, ${categoriesEnriched.length} categories, ${postsByAuthor.size} authors, ${tagsEnriched.length} tags, ${yearsEnriched.length} years.`,
 );
