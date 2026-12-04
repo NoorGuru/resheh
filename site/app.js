@@ -420,4 +420,21 @@
       }
     });
   });
+
+  // 10. Launch film: YouTube loads only once the poster is pressed.
+  document.querySelectorAll('[data-film]').forEach((frame) => {
+    const poster = frame.querySelector('.film-poster');
+    poster?.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(frame.dataset.film)}?autoplay=1&rel=0`;
+      iframe.title = 'شريط إطلاق ريشة';
+      iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      iframe.allowFullscreen = true;
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      frame.replaceChildren(iframe);
+      iframe.focus();
+    });
+  });
 })();

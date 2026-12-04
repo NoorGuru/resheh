@@ -191,6 +191,8 @@ for (const asset of ASSETS_TO_COPY) {
 // Also map original rotated filename for post 12060
 imageMap.set('2015/11/20151109_042240.jpg', imageMap.get('2015/11/20151109_042240-e1447039279684.jpg'));
 
+copyFileSync(join(IMG_SRC, 'launch-film.jpg'), join(DIST, 'assets', 'img', 'launch-film.jpg'));
+
 // Copy static CSS and JS
 cpSync(join(SITE_SRC, 'styles.css'), join(DIST, 'assets', 'styles.css'));
 cpSync(join(SITE_SRC, 'app.js'), join(DIST, 'assets', 'app.js'));

@@ -329,6 +329,18 @@ export function renderHome({ posts, categories, authors, years, commentsCount, h
         <a class="text-link" href="${escapeHtml(withBase('/about/'))}" data-reveal>اقرأ الحكاية كاملة</a>
       </div>
     </div>
+    <div class="frame about-row about-film">
+      <h3 class="about-side" data-reveal>شريط الإطلاق</h3>
+      <figure class="film" data-reveal>
+        <div class="film-frame" data-film="IF-VDeH3QR4">
+          <a class="film-poster" href="https://www.youtube.com/watch?v=IF-VDeH3QR4" target="_blank" rel="noopener noreferrer" aria-label="شاهد شريط إطلاق ريشة على يوتيوب">
+            <img src="${escapeHtml(withBase('/assets/img/launch-film.jpg'))}" width="640" height="360" loading="lazy" decoding="async" alt="">
+            <span class="film-play" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12.5-7.5z"/></svg></span>
+          </a>
+        </div>
+        <figcaption>الشّريط الذي أُعلن به عن إطلاق الموقع، «#ريشة | مجتمع الأدب العربيّ».</figcaption>
+      </figure>
+    </div>
     <div class="frame about-row about-writers">
       <h3 class="about-side" data-reveal>أكثر الأقلام نشراً</h3>
       <div class="writer-cols" data-reveal>
