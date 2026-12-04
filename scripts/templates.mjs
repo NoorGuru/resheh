@@ -136,13 +136,13 @@ export function renderLayout({
 </html>`;
 }
 
-function renderHeroLine(line) {
+function renderEpigraphLine(line) {
   const quote = line.verse
     ? `<span class="shatr">${escapeHtml(line.verse[0])}</span><span class="shatr">${escapeHtml(line.verse[1])}</span>`
     : `«${escapeHtml(line.text)}»`;
   return `
-        <blockquote class="hero-quote${line.verse ? ' is-verse' : ''}" data-hero-quote cite="${escapeHtml(line.url)}"><p>${quote}</p></blockquote>
-        <p class="hero-cite" data-hero-cite><a href="${escapeHtml(line.url)}">${escapeHtml(line.title)}</a>، ${escapeHtml(line.author)}</p>`;
+        <blockquote class="epigraph-quote${line.verse ? ' is-verse' : ''}" cite="${escapeHtml(line.url)}"><p>${quote}</p></blockquote>
+        <p class="epigraph-cite"><a href="${escapeHtml(line.url)}">${escapeHtml(line.title)}</a>، ${escapeHtml(line.author)}</p>`;
 }
 
 export function renderHome({ posts, categories, authors, years, commentsCount, heroLines, mostRead, lettersIndex }) {
@@ -167,18 +167,22 @@ export function renderHome({ posts, categories, authors, years, commentsCount, h
 
   return `
   <section class="hero" aria-labelledby="hero-title">
-    <div class="hero-line" data-hero-lines>
-      <div class="hero-line-body" data-hero-body>${renderHeroLine(heroLines[0])}
-      </div>
-      <button type="button" class="hero-next" data-hero-next>سطرٌ آخر من الأرشيف</button>
-    </div>
     <h1 class="monument frame" id="hero-title">${kashida('ريشة', { label: 'ريشة، مُجتمع الأدب العربيّ', grow: true })}</h1>
     <div class="frame hero-foot">
       <p class="hero-lead">أرشيفٌ عامٌّ للقراءة فقط لمُجتمع الأدب العربيّ ريشة (٢٠١٢–٢٠١٨): ${totalPostsAr} نصّاً كتبها ${totalAuthorsAr} كاتباً وكاتبة، محفوظةً كما نُشرت بعد توقّف النّشر.</p>
       <a class="btn" href="${escapeHtml(withBase('/archive/'))}">تصفّح الأرشيف</a>
     </div>
   </section>
-  ${jsonScript('hero-lines-data', heroLines)}
+
+  <section class="epigraph" aria-labelledby="epigraph-title" data-epigraph>
+    <div class="frame epigraph-inner">
+      <h2 class="epigraph-label" id="epigraph-title">سطرٌ من الأرشيف</h2>
+      <div class="epigraph-body" data-epigraph-body>${renderEpigraphLine(heroLines[0])}
+      </div>
+      <button type="button" class="epigraph-next" data-epigraph-next>سطرٌ آخر</button>
+    </div>
+  </section>
+  ${jsonScript('epigraph-lines-data', heroLines)}
 
   <section class="intro section" aria-labelledby="intro-title">
     <div class="frame intro-head">

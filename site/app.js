@@ -11,23 +11,25 @@
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
 
-  // 1. Opening line of the hero: a different one on each visit, then one every few seconds.
-  const heroLines = document.querySelector('[data-hero-lines]');
-  const heroData = document.getElementById('hero-lines-data');
-  if (heroLines && heroData) {
-    const lines = JSON.parse(heroData.textContent || '[]');
-    const body = heroLines.querySelector('[data-hero-body]');
-    const nextBtn = heroLines.querySelector('[data-hero-next]');
+  // 1. A line from the archive under the hero: a different one on each visit, then one
+  // every few seconds while it is on screen.
+  const epigraph = document.querySelector('[data-epigraph]');
+  const epigraphData = document.getElementById('epigraph-lines-data');
+  if (epigraph && epigraphData) {
+    const lines = JSON.parse(epigraphData.textContent || '[]');
+    const body = epigraph.querySelector('[data-epigraph-body]');
+    const nextBtn = epigraph.querySelector('[data-epigraph-next]');
     let current = Math.floor(Math.random() * lines.length);
     let timer = null;
     let paused = false;
+    let onScreen = !('IntersectionObserver' in window);
 
     const markup = (line) => {
       const quote = line.verse
         ? `<span class="shatr">${esc(line.verse[0])}</span><span class="shatr">${esc(line.verse[1])}</span>`
         : `«${esc(line.text)}»`;
-      return `<blockquote class="hero-quote${line.verse ? ' is-verse' : ''}" cite="${esc(line.url)}"><p>${quote}</p></blockquote>
-        <p class="hero-cite"><a href="${esc(line.url)}">${esc(line.title)}</a>، ${esc(line.author)}</p>`;
+      return `<blockquote class="epigraph-quote${line.verse ? ' is-verse' : ''}" cite="${esc(line.url)}"><p>${quote}</p></blockquote>
+        <p class="epigraph-cite"><a href="${esc(line.url)}">${esc(line.title)}</a>، ${esc(line.author)}</p>`;
     };
 
     const show = (index, animate) => {
@@ -49,7 +51,7 @@
       clearTimeout(timer);
       if (reducedMotion) return;
       timer = setTimeout(() => {
-        if (!paused && !document.hidden) show(current + 1, true);
+        if (onScreen && !paused && !document.hidden) show(current + 1, true);
         schedule();
       }, 9000);
     };
@@ -57,10 +59,13 @@
     if (lines.length) {
       show(current, false);
       schedule();
-      heroLines.addEventListener('pointerenter', () => (paused = true));
-      heroLines.addEventListener('pointerleave', () => (paused = false));
-      heroLines.addEventListener('focusin', () => (paused = true));
-      heroLines.addEventListener('focusout', () => (paused = false));
+      if (!onScreen) {
+        new IntersectionObserver(([entry]) => (onScreen = entry.isIntersecting), { threshold: 0.5 }).observe(body);
+      }
+      epigraph.addEventListener('pointerenter', () => (paused = true));
+      epigraph.addEventListener('pointerleave', () => (paused = false));
+      epigraph.addEventListener('focusin', () => (paused = true));
+      epigraph.addEventListener('focusout', () => (paused = false));
       nextBtn?.addEventListener('click', () => {
         show(current + 1, true);
         schedule();

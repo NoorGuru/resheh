@@ -396,100 +396,23 @@ html.night .nav-theme .icon-moon {
   outline-color: var(--field-ink);
 }
 
-.hero-line {
+.hero::before,
+.hero-foot {
   flex: 1 1 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  align-self: center;
-  width: 100%;
-  max-width: 46rem;
-  padding: 1rem var(--gutter);
-  text-align: center;
+  padding-block: 0.5rem clamp(1.5rem, 3.5vh, 2.5rem);
 }
 
-.hero-line-body {
-  transition: opacity 600ms ease-out, transform 600ms var(--ease-out);
-}
-
-.hero-line-body.is-leaving {
-  opacity: 0;
-  transform: translateY(-10px);
-}
-
-.hero-line-body.is-entering {
-  opacity: 0;
-  transform: translateY(10px);
-  transition: none;
-}
-
-.hero-quote {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: 2lh;
-  margin: 0;
-  font-family: var(--font-naskh);
-  font-size: var(--t-head);
-  line-height: 1.65;
-  text-wrap: balance;
-}
-
-.hero-quote p {
-  margin: 0;
-}
-
-.hero-quote.is-verse p {
-  display: inline-flex;
-  flex-direction: column;
-  gap: 0.15em;
-  max-width: 100%;
-}
-
-.hero-cite {
-  margin: 1.25rem 0 0;
-  font-family: var(--font-kufi);
-  font-size: var(--t-small);
-  color: var(--field-soft);
-}
-
-.hero-cite a {
-  color: var(--field-ink);
-  text-decoration: underline;
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 0.45em;
-}
-
-.hero-next {
-  margin-top: 1.75rem;
-  padding: 0.5rem 0.25rem;
-  border: 0;
-  background: none;
-  font-family: var(--font-kufi);
-  font-size: var(--t-small);
-  font-weight: 500;
-  color: var(--field-soft);
-  transition: color 160ms ease-out, transform 160ms var(--ease-out);
-}
-
-.hero-next:hover {
-  color: var(--field-ink);
-}
-
-.hero-next:active {
-  transform: scale(0.96);
+.hero::before {
+  content: '';
 }
 
 .hero-foot {
   display: flex;
   align-items: center;
-  flex: 1 1 0;
   flex-wrap: wrap;
   align-content: flex-end;
   justify-content: space-between;
   gap: 2rem;
-  padding-block: 0.5rem clamp(1.5rem, 3.5vh, 2.5rem);
 }
 
 .hero-lead {
@@ -510,6 +433,100 @@ html.night .nav-theme .icon-moon {
   font-size: var(--t-monument);
   font-weight: 700;
   line-height: 1.12;
+}
+
+/* A line from the archive */
+.epigraph {
+  padding-top: var(--section);
+}
+
+.epigraph-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.epigraph-label {
+  margin: 0 0 clamp(1.5rem, 3vw, 2.5rem);
+  font-family: var(--font-kufi);
+  font-size: var(--t-small);
+  font-weight: 500;
+  color: var(--red);
+}
+
+.epigraph-body {
+  width: 100%;
+  max-width: 58rem;
+  transition: opacity 600ms ease-out, transform 600ms var(--ease-out);
+}
+
+.epigraph-body.is-leaving {
+  opacity: 0;
+  transform: translateY(-10px);
+}
+
+.epigraph-body.is-entering {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: none;
+}
+
+.epigraph-quote {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 2lh;
+  margin: 0;
+  font-family: var(--font-naskh);
+  font-size: clamp(1.875rem, 3.2vw, 3.25rem);
+  line-height: 1.55;
+  text-wrap: balance;
+}
+
+.epigraph-quote p {
+  margin: 0;
+}
+
+.epigraph-quote.is-verse p {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.15em;
+  max-width: 100%;
+}
+
+.epigraph-cite {
+  margin: 1.5rem 0 0;
+  font-family: var(--font-kufi);
+  font-size: var(--t-small);
+  color: var(--ink-soft);
+}
+
+.epigraph-cite a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.45em;
+}
+
+.epigraph-next {
+  margin-top: 1.25rem;
+  padding: 0.5rem 0.25rem;
+  border: 0;
+  background: none;
+  font-family: var(--font-kufi);
+  font-size: var(--t-small);
+  font-weight: 500;
+  color: var(--ink-soft);
+  transition: color 160ms ease-out, transform 160ms var(--ease-out);
+}
+
+.epigraph-next:hover {
+  color: var(--red);
+}
+
+.epigraph-next:active {
+  transform: scale(0.96);
 }
 
 /* Intro and facts */
@@ -2237,8 +2254,8 @@ html.night .film-poster img {
     grid-template-columns: repeat(7, 1fr);
   }
 
-  .hero-quote {
-    font-size: var(--t-body);
+  .epigraph-quote {
+    font-size: var(--t-head);
   }
 
   .letter-actions {
