@@ -126,6 +126,7 @@ export function renderLayout({
     </div>
     <div class="frame footer-legal">
       <p>ريشة، مُجتمع الأدب العربيّ (٢٠١٢–٢٠١٨). أرشيفٌ عامٌّ للقراءة فقط، انطلق من الجامعة الأردنيّة في عمّان عام ٢٠١٢ وتوقّف النّشر فيه عام ٢٠١٨.</p>
+      <p>أرشفة وتصميم: نور، <a href="https://bynoor.io" rel="author" dir="ltr">bynoor.io</a></p>
       <a href="#top" data-scroll-top>إلى الأعلى</a>
     </div>
     <p class="footer-name" aria-hidden="true">${kashida('ريشة', { grow: true })}</p>
@@ -335,15 +336,7 @@ export function renderHome({ posts, categories, authors, years, commentsCount, h
     </div>
     <div class="frame about-row about-film">
       <h3 class="about-side" data-reveal>شريط الإطلاق</h3>
-      <figure class="film" data-reveal>
-        <div class="film-frame" data-film="IF-VDeH3QR4">
-          <a class="film-poster" href="https://www.youtube.com/watch?v=IF-VDeH3QR4" target="_blank" rel="noopener noreferrer" aria-label="شاهد شريط إطلاق ريشة على يوتيوب">
-            <img src="${escapeHtml(withBase('/assets/img/launch-film.jpg'))}" width="640" height="360" loading="lazy" decoding="async" alt="">
-            <span class="film-play" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12.5-7.5z"/></svg></span>
-          </a>
-        </div>
-        <figcaption>الشّريط الذي أُعلن به عن إطلاق الموقع، «#ريشة | مجتمع الأدب العربيّ».</figcaption>
-      </figure>
+      ${renderLaunchFilm()}
     </div>
     <div class="frame about-row about-writers">
       <h3 class="about-side" data-reveal>أكثر الأقلام نشراً</h3>
@@ -663,7 +656,19 @@ export function renderAuthorPage({ author, items }) {
   });
 }
 
-export function renderStaticPage({ page, bodyHtml, archiveNotice = null }) {
+function renderLaunchFilm(extraClass = '') {
+  return `<figure class="film${extraClass ? ` ${extraClass}` : ''}" data-reveal>
+        <div class="film-frame" data-film="IF-VDeH3QR4">
+          <a class="film-poster" href="https://www.youtube.com/watch?v=IF-VDeH3QR4" target="_blank" rel="noopener noreferrer" aria-label="شاهد شريط إطلاق ريشة على يوتيوب">
+            <img src="${escapeHtml(withBase('/assets/img/launch-film.jpg'))}" width="640" height="360" loading="lazy" decoding="async" alt="">
+            <span class="film-play" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12.5-7.5z"/></svg></span>
+          </a>
+        </div>
+        <figcaption>الشّريط الذي أُعلن به عن إطلاق الموقع، «#ريشة | مجتمع الأدب العربيّ».</figcaption>
+      </figure>`;
+}
+
+export function renderStaticPage({ page, bodyHtml, archiveNotice = null, showFilm = false, showCredit = false }) {
   return `
   <article class="post">
     <div class="frame post-grid">
@@ -687,6 +692,8 @@ export function renderStaticPage({ page, bodyHtml, archiveNotice = null }) {
         <div class="post-body">
           ${bodyHtml.replace(/<(p|h[2-4]|ul|ol|blockquote)(?=[\s>])/g, '<$1 data-reveal')}
         </div>
+        ${showFilm ? renderLaunchFilm('post-film') : ''}
+        ${showCredit ? `<p class="post-credit" data-reveal>جمع هذا الأرشيف وأعاد تصميمه نور. المزيد من أعماله على <a href="https://bynoor.io" rel="author" dir="ltr">bynoor.io</a></p>` : ''}
       </div>
     </div>
   </article>`;
