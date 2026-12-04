@@ -2,18 +2,18 @@
    Reem Kufi carries names, headings and the interface; Markazi Text carries reading. */
 
 :root {
-  --paper: #e8e6df;
-  --paper-2: #dedad1;
-  --paper-3: #d2cdc1;
-  --ink: #1c1915;
-  --ink-soft: #57514a;
+  --paper: #e4e3df;
+  --paper-2: #d9d8d3;
+  --paper-3: #cdcbc5;
+  --ink: #1c1a17;
+  --ink-soft: #524e48;
   --red: #b3202a;
-  --red-ink: #f3f1ea;
+  --red-ink: #f2f1ee;
 
-  --field: #1c1915;
-  --field-2: #2a2621;
-  --field-ink: #e8e6df;
-  --field-soft: #aba59a;
+  --field: #1c1a17;
+  --field-2: #2a2723;
+  --field-ink: #e4e3df;
+  --field-soft: #aca8a0;
 
   --font-kufi: 'Reem Kufi', 'Noto Kufi Arabic', 'Geeza Pro', sans-serif;
   --font-naskh: 'Markazi Text', 'Amiri', 'Times New Roman', serif;
@@ -22,7 +22,7 @@
   --t-display: clamp(2.5rem, 5.4vw, 5.25rem);
   --t-head: clamp(1.625rem, 2.3vw, 2.25rem);
   --t-body: 1.3125rem;
-  --t-small: 1rem;
+  --t-small: 1.0625rem;
 
   --gutter: clamp(1.25rem, 2.6vw, 2.25rem);
   --col-gap: clamp(1rem, 2.2vw, 2rem);
@@ -155,17 +155,43 @@ button {
   transform-origin: right center;
 }
 
-.kashida.is-collapsed .k-run {
+.k-fill {
+  display: inline-block;
+  transform-origin: right center;
+}
+
+/* Growth: collapsed until the script measures the run and the word arrives on screen.
+   If the script never runs, the fallback animation settles the word after three seconds. */
+.js-ready [data-kashida-grow]:not(.is-grown) .k-run {
   transform: scaleX(0);
+  animation: kashida-settle 1ms 3s forwards;
 }
 
-.kashida.is-collapsed .k-tail {
+.js-ready [data-kashida-grow]:not(.is-grown) .k-tail {
+  opacity: 0;
   transform: translateX(var(--run-w, 0px));
+  animation: kashida-settle 1ms 3s forwards;
 }
 
-.kashida.is-growing .k-run,
-.kashida.is-growing .k-tail {
-  transition: transform 1300ms var(--ease-kashida);
+.js-ready [data-kashida-grow].is-armed:not(.is-grown) .k-tail {
+  opacity: 1;
+}
+
+.js-ready [data-kashida-grow].is-armed .k-run,
+.js-ready [data-kashida-grow].is-armed .k-tail {
+  animation: none;
+}
+
+[data-kashida-grow].is-grown .k-run,
+[data-kashida-grow].is-grown .k-tail {
+  transition: transform 1400ms var(--ease-kashida), opacity 300ms ease-out;
+}
+
+@keyframes kashida-settle {
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* Shared type */
@@ -368,9 +394,10 @@ button {
 }
 
 .hero-quote.is-verse p {
-  display: flex;
+  display: inline-flex;
   flex-direction: column;
   gap: 0.15em;
+  max-width: 100%;
 }
 
 .hero-cite {
@@ -409,17 +436,17 @@ button {
 
 .hero-foot {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 2rem;
+  padding-block: 0.5rem clamp(1.5rem, 3.5vh, 2.5rem);
 }
 
 .hero-lead {
   margin: 0;
-  max-width: 27rem;
-  font-family: var(--font-kufi);
-  font-size: var(--t-small);
-  line-height: 1.8;
+  max-width: 28rem;
+  font-size: var(--t-body);
+  line-height: 1.7;
 }
 
 .hero .btn:hover {
@@ -433,7 +460,6 @@ button {
   font-size: var(--t-monument);
   font-weight: 700;
   line-height: 1.12;
-  padding-bottom: clamp(0.25rem, 1.2vw, 1rem);
 }
 
 /* Intro and facts */
@@ -481,46 +507,32 @@ button {
 
 .fact dd {
   margin: 0;
-  font-family: var(--font-kufi);
-  font-size: var(--t-small);
-  line-height: 1.6;
+  font-size: var(--t-body);
+  line-height: 1.5;
   color: var(--ink-soft);
 }
 
-/* Categories: each name stretched by what was written in it */
+/* Categories: each name's tatweel runs in proportion to what was published in it */
 .cats {
   background-color: var(--paper-2);
-}
-
-.cats-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem 2rem;
-}
-
-.cats-head p {
-  margin: 0;
-  font-family: var(--font-kufi);
-  font-size: var(--t-small);
-  color: var(--ink-soft);
 }
 
 .cat-lines {
   list-style: none;
   margin: clamp(2.5rem, 5vw, 4rem) 0 0;
   padding: 0;
+  container-type: inline-size;
+  --run-max: 56cqi;
 }
 
 .cat-line {
   display: flex;
   align-items: baseline;
-  gap: 2rem;
+  gap: 1.25rem;
   font-family: var(--font-kufi);
   font-size: var(--t-display);
   font-weight: 600;
-  line-height: 1.32;
+  line-height: 1.6;
   transition: color 200ms ease-out;
 }
 
@@ -531,28 +543,31 @@ button {
 
 .cat-name {
   display: flex;
-  flex: 1 1 auto;
-  min-width: 0;
+  flex: none;
 }
 
 .cat-name .kashida {
-  width: calc(var(--share) * 100%);
-  min-width: min-content;
+  width: auto;
+}
+
+.cat-name .k-run {
+  flex: none;
+  width: calc(0.35em + var(--share) * var(--run-max));
 }
 
 .cat-count {
   flex: none;
-  min-width: 6.5rem;
+  order: -1;
+  width: 6.5rem;
+  text-align: end;
   font-size: var(--t-small);
   font-weight: 500;
-  text-align: end;
   font-variant-numeric: tabular-nums;
 }
 
 .cats-minor {
   margin: clamp(2rem, 4vw, 3rem) 0 0;
-  font-family: var(--font-kufi);
-  font-size: var(--t-small);
+  font-size: var(--t-body);
   color: var(--ink-soft);
 }
 
@@ -731,6 +746,7 @@ button {
 
 /* Seasons */
 .seasons {
+  padding-bottom: calc(var(--section) * 0.6);
   background-color: var(--paper-2);
 }
 
@@ -808,9 +824,8 @@ button {
 .peak-note {
   margin: 1rem 0 0;
   max-width: 24rem;
-  font-family: var(--font-kufi);
-  font-size: var(--t-small);
-  line-height: 1.7;
+  font-size: var(--t-body);
+  line-height: 1.6;
 }
 
 /* Most read */
@@ -830,8 +845,8 @@ button {
 }
 
 .mr-link {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 9rem;
   align-items: baseline;
   gap: 0.25rem 1.5rem;
   padding-block: 0.35rem;
@@ -1206,6 +1221,12 @@ button {
   margin: 0 0 1.2em;
 }
 
+.post-body hr {
+  height: 0;
+  margin: 2.4em 0;
+  border: 0;
+}
+
 .post-body strong {
   font-weight: 600;
 }
@@ -1258,8 +1279,9 @@ button {
 /* Classical verse: the two half-lines of a bayt face each other across a gap */
 .bayt {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  column-gap: 2.5em;
+  grid-template-columns: repeat(2, minmax(0, 12.5em));
+  justify-content: center;
+  column-gap: 3em;
   margin-block: 0.35em;
   font-weight: 400;
 }
@@ -1451,10 +1473,8 @@ button {
 .list-sub {
   margin: 1rem 0 0;
   max-width: 44rem;
-  font-family: var(--font-kufi);
-  font-size: var(--t-small);
-  line-height: 1.8;
-  color: var(--ink-soft);
+  font-size: var(--t-body);
+  line-height: 1.7;
 }
 
 .rows {
@@ -1464,11 +1484,10 @@ button {
 
 .row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 13rem;
-  grid-template-areas:
-    'title meta'
-    'excerpt meta';
-  column-gap: 3rem;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.25fr) 12rem;
+  grid-template-areas: 'title excerpt meta';
+  align-items: start;
+  column-gap: var(--col-gap);
   padding: 1.6rem 1.25rem;
   margin-inline: -1.25rem;
   transition: background-color 160ms ease-out;
@@ -1480,7 +1499,7 @@ button {
 
 .row-title {
   grid-area: title;
-  margin: 0 0 0.35rem;
+  margin: 0;
   font-family: var(--font-kufi);
   font-size: var(--t-head);
   font-weight: 600;
@@ -1498,7 +1517,7 @@ button {
 .row-excerpt {
   grid-area: excerpt;
   margin: 0;
-  max-width: 40em;
+  padding-top: 0.35rem;
   line-height: 1.75;
 }
 
@@ -1508,6 +1527,8 @@ button {
   padding-top: 0.5rem;
   display: flex;
   flex-direction: column;
+  align-items: flex-end;
+  text-align: end;
   gap: 0.15rem;
   font-family: var(--font-kufi);
   font-size: var(--t-small);
@@ -1563,8 +1584,8 @@ button {
 }
 
 .harf-rail {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(2.6rem, 1fr));
   gap: 0.25rem;
 }
 
@@ -1648,45 +1669,56 @@ button {
 .name-index {
   display: flex;
   flex-direction: column;
-  gap: clamp(2.5rem, 4vw, 3.5rem);
+  gap: clamp(1.75rem, 3vw, 2.5rem);
 }
 
 .index-group {
   display: grid;
-  grid-template-columns: 8rem 1fr;
-  gap: var(--col-gap);
-  align-items: start;
+  grid-template-columns: 5rem minmax(0, 1fr);
+  column-gap: var(--col-gap);
+  align-items: baseline;
   scroll-margin-top: 6rem;
 }
 
 .index-letter {
   margin: 0;
   font-family: var(--font-kufi);
-  font-size: var(--t-display);
+  font-size: 3.5rem;
   font-weight: 700;
   line-height: 1;
   color: var(--red);
+}
+
+.index-letter.is-latin {
+  font-size: var(--t-head);
+  white-space: nowrap;
 }
 
 .index-names {
   list-style: none;
   margin: 0;
   padding: 0;
-  columns: 3 15rem;
-  column-gap: 3rem;
+  font-family: var(--font-kufi);
+  font-size: var(--t-head);
+  line-height: 1.75;
 }
 
 .index-names li {
-  break-inside: avoid;
+  display: inline;
+  white-space: nowrap;
+}
+
+.index-name {
+  unicode-bidi: isolate;
+}
+
+.index-names li:not(:last-child)::after {
+  content: '،';
+  color: var(--ink-soft);
 }
 
 .index-names a {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-block: 0.3rem;
-  font-family: var(--font-kufi);
-  font-size: var(--t-small);
+  font-weight: 600;
   transition: color 140ms ease-out;
 }
 
@@ -1695,18 +1727,25 @@ button {
 }
 
 .index-count {
+  margin-inline-start: 0.3em;
+  font-size: var(--t-small);
   color: var(--ink-soft);
   font-variant-numeric: tabular-nums;
 }
 
 .tag-field {
   margin: 0;
-  max-width: 72rem;
   font-family: var(--font-kufi);
   line-height: 1.9;
+  text-align: justify;
+}
+
+.tag-field + .tag-field {
+  margin-top: 1.5rem;
 }
 
 .tag-field a {
+  display: inline-block;
   transition: color 140ms ease-out;
 }
 
@@ -1746,6 +1785,47 @@ button {
   margin: 0;
 }
 
+.lost-list {
+  margin-top: var(--section);
+}
+
+.lost-list ol {
+  list-style: none;
+  margin: 2rem 0 0;
+  padding: 0;
+  columns: 2 22rem;
+  column-gap: var(--col-gap);
+}
+
+.lost-list li {
+  break-inside: avoid;
+}
+
+.lost-list a {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1.5rem;
+  padding-block: 0.6rem;
+  font-family: var(--font-kufi);
+  transition: color 140ms ease-out;
+}
+
+.lost-list a:hover {
+  color: var(--red);
+}
+
+.lost-title {
+  font-size: var(--t-head);
+  font-weight: 600;
+}
+
+.lost-meta {
+  flex: none;
+  font-size: var(--t-small);
+  color: var(--ink-soft);
+}
+
 /* Arrival */
 .js-ready [data-reveal] {
   opacity: 0;
@@ -1775,18 +1855,45 @@ button {
   }
 
   .letters-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+    grid-template-areas:
+      'plate title'
+      'keys keys'
+      'result result'
+      'actions actions';
+    column-gap: var(--col-gap);
+    row-gap: 2.25rem;
+    align-items: end;
     min-height: 0;
+    padding: var(--section) var(--gutter);
+  }
+
+  .letter-panel,
+  .letter-top {
+    display: contents;
   }
 
   .letter-plate {
-    width: min(100% - var(--gutter) * 2, 26rem);
-    margin-top: var(--section);
+    grid-area: plate;
+    width: 100%;
+    margin: 0;
   }
 
-  .letter-panel {
-    max-width: none;
-    padding: 3rem var(--gutter) var(--section);
+  .letter-top .h-section {
+    grid-area: title;
+  }
+
+  .letter-keys {
+    grid-area: keys;
+    margin-top: 0;
+  }
+
+  .letter-result {
+    grid-area: result;
+  }
+
+  .letter-actions {
+    grid-area: actions;
   }
 
   .seasons-main {
@@ -1885,13 +1992,35 @@ button {
     flex-basis: 100%;
   }
 
+  .cat-lines {
+    --run-max: 58cqi;
+  }
+
+  .about-quote p {
+    font-size: var(--t-body);
+  }
+
+  .mr-link {
+    grid-template-columns: 1fr;
+  }
+
   .cat-count {
+    order: 0;
+    width: auto;
     text-align: start;
-    min-width: 0;
+  }
+
+  .letters-grid {
+    grid-template-columns: minmax(0, 9rem) minmax(0, 1fr);
+    row-gap: 1.75rem;
   }
 
   .letter-keys {
     grid-template-columns: repeat(7, 1fr);
+  }
+
+  .hero-quote {
+    font-size: var(--t-body);
   }
 
   .letter-actions {
@@ -1979,6 +2108,8 @@ button {
 
   .row-meta {
     flex-direction: row;
+    align-items: baseline;
+    text-align: start;
     flex-wrap: wrap;
     gap: 0.25rem 1rem;
   }
@@ -1996,10 +2127,22 @@ button {
   }
 }
 
+@media (min-width: 681px) and (max-width: 1024px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) 11rem;
+    grid-template-areas:
+      'title meta'
+      'excerpt meta';
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .js-ready [data-reveal] {
+  .js-ready [data-reveal],
+  .js-ready [data-kashida-grow] .k-run,
+  .js-ready [data-kashida-grow] .k-tail {
     opacity: 1;
     transform: none;
+    animation: none;
   }
 
   *,

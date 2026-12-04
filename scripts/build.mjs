@@ -339,8 +339,10 @@ writeFileSync(join(DIST, 'assets', 'letters.json'), JSON.stringify(lettersIndex)
 
 // Opening lines of the most read texts, one shown per visit on the homepage
 const heroLines = byViews
-  .map((p) => ({ p, line: openingLine(p.content_clean_urls) }))
-  .filter(({ line }) => line && (line.verse || line.text.length >= 30))
+  .map((p) => ({ p, line: openingLine(p.content_clean_urls, 96) }))
+  .filter(({ line }) =>
+    line && (line.verse ? line.verse.every((s) => s.length <= 48) : line.text.length >= 30 && line.text.length <= 98),
+  )
   .slice(0, 14)
   .map(({ p, line }) => ({
     ...line,
@@ -602,7 +604,7 @@ writeHtml(
     description: 'الصفحة المطلوبة غير موجودة في أرشيف ريشة.',
     canonicalPath: '/404.html',
     bodyClass: 'page-list',
-    content: render404(),
+    content: render404({ mostRead }),
     siteMeta,
   }),
 );

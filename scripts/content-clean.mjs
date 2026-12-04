@@ -60,7 +60,7 @@ export function stripHtml(html) {
 }
 
 export function makeExcerpt(html, maxChars = 190) {
-  const plain = stripHtml(html);
+  const plain = stripHtml(html).replace(/\s*\*\s?\*\s?\*\s*/g, ' / ');
   if (plain.length <= maxChars) return plain;
   const cut = plain.slice(0, maxChars);
   const lastSpace = cut.lastIndexOf(' ');
@@ -276,7 +276,21 @@ export function cleanPostHtml(rawContent, options = {}) {
       })
       .join('\n');
   } else {
-    // Wrap loose text chunks between block elements cleanly and convert single newlines in verse posts
+    // Loose text between block elements (common in older posts) gets the same paragraphs
+    const BLOCK = /(<(p|div|ul|ol|blockquote|h[1-6]|table|figure)\b[\s\S]*?<\/\2>|<hr\s*\/?>)/gi;
+    html = html
+      .split(BLOCK)
+      .map((part, i) => {
+        if (i % 3 === 1) return part;
+        if (i % 3 === 2) return '';
+        return part
+          .split(/\n{2,}/)
+          .map((b) => b.trim())
+          .filter(Boolean)
+          .map((b) => `<p>${b.split('\n').map((l) => l.trim()).filter(Boolean).join('<br>\n')}</p>`)
+          .join('\n');
+      })
+      .join('\n');
     if (isPoetry) {
       html = html.replace(/<p>([\s\S]*?)<\/p>/gi, (_, inner) => {
         const cleanInner = inner.trim().replace(/\n/g, '<br>\n');
