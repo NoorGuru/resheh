@@ -179,7 +179,7 @@ function layoutVerse(html) {
 }
 
 export function cleanPostHtml(rawContent, options = {}) {
-  const { isPoetry = false, imageMap = new Map() } = options;
+  const { isPoetry = false, imageMap = new Map(), basePath = '' } = options;
   let html = String(rawContent ?? '').trim();
   if (!html) return '';
 
@@ -194,8 +194,10 @@ export function cleanPostHtml(rawContent, options = {}) {
 
   // Rewrite internal WordPress URLs to relative paths
   html = html
-    .replace(/https?:\/\/(?:www\.)?resheh\.com/gi, '')
-    .replace(/http:\/\/3\.64\.34\.146/gi, '');
+    .replace(/https?:\/\/(?:www\.)?resheh\.com(?=\/)/gi, basePath)
+    .replace(/https?:\/\/(?:www\.)?resheh\.com(?=["'\s<]|$)/gi, `${basePath}/`)
+    .replace(/http:\/\/3\.64\.34\.146(?=\/)/gi, basePath)
+    .replace(/http:\/\/3\.64\.34\.146(?=["'\s<]|$)/gi, `${basePath}/`);
 
   // Handle shortcodes
   html = html.replace(

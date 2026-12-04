@@ -1,6 +1,8 @@
 (() => {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const root = document.documentElement;
+  const basePath = (root.dataset.base || '').replace(/\/+$/, '');
+  const withBase = (path) => `${basePath}${path.startsWith('/') ? path : `/${path}`}`;
   const toArDigits = (v) => String(v).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
   const esc = (s) =>
     String(s ?? '')
@@ -164,7 +166,7 @@
   let folioData = null;
   const loadFolio = async () => {
     if (folioData) return folioData;
-    const res = await fetch('/assets/folio.json');
+    const res = await fetch(withBase('/assets/folio.json'));
     if (!res.ok) throw new Error('folio');
     folioData = await res.json();
     return folioData;
@@ -175,7 +177,7 @@
         const list = await loadFolio();
         window.location.href = list[Math.floor(Math.random() * list.length)].url;
       } catch {
-        window.location.href = '/archive/';
+        window.location.href = withBase('/archive/');
       }
     });
   });
@@ -201,7 +203,7 @@
 
     const loadIndex = async () => {
       if (index) return index;
-      const res = await fetch('/assets/letters.json');
+      const res = await fetch(withBase('/assets/letters.json'));
       index = await res.json();
       return index;
     };
@@ -212,7 +214,7 @@
       const name = LETTER_NAMES[harf];
       title.textContent = `نصوص تبدأ بحرف ${name}`;
       allLink.textContent = `كلّ نصوص حرف ${name}`;
-      allLink.href = `/archive/?harf=${encodeURIComponent(harf)}`;
+      allLink.href = withBase(`/archive/?harf=${encodeURIComponent(harf)}`);
       if (reducedMotion) {
         glyph.textContent = harf;
       } else {
@@ -295,7 +297,7 @@
         <h3 class="row-title"><a href="${esc(p.permalink)}">${esc(p.title)}</a></h3>
         <p class="row-excerpt">${esc(p.excerpt)}</p>
         <p class="row-meta">
-          <a href="/author/${esc(p.authorSlug)}/">${esc(p.author)}</a>
+          <a href="${esc(withBase(`/author/${p.authorSlug}/`))}">${esc(p.author)}</a>
           ${p.cats[0] ? `<span>${esc(p.cats[0].name)}</span>` : ''}
           <time datetime="${esc(p.date)}">${esc(p.dateArabic)}</time>
           ${p.views > 0 ? `<span>${toArDigits(p.views.toLocaleString('en-US'))} قراءة</span>` : ''}
@@ -307,7 +309,7 @@
 
     const applyFilters = async () => {
       if (!indexData) {
-        const res = await fetch('/assets/search-index.json');
+        const res = await fetch(withBase('/assets/search-index.json'));
         indexData = await res.json();
       }
       const q = normalizeAr(searchInput.value);
