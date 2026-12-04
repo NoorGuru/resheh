@@ -398,7 +398,7 @@ writeHtml(
   'index.html',
   renderLayout({
     title: 'ريشة',
-    description: 'أرشيف مجتمع الأدب العربيّ ريشة منذ عام ٢٠١٢. ٦٢٠ نصّاً أدبيّاً كتبتها ١٥٨ ريشة شابّة.',
+    description: 'أرشيفٌ عامٌّ للقراءة فقط لمجتمع الأدب العربيّ ريشة (٢٠١٢–٢٠١٨). ٦٢٠ نصّاً أدبيّاً كتبتها ١٥٨ ريشة شابّة.',
     canonicalPath: '/',
     bodyClass: 'page-home',
     content: homeBody,
@@ -510,7 +510,7 @@ writeHtml(
   'authors/index.html',
   renderLayout({
     title: 'سجلّ الكُتّاب',
-    description: 'سجلّ الكُتّاب والأدباء الشباب المشاركين في مجتمع ريشة منذ ٢٠١٢.',
+    description: 'سجلّ الكُتّاب والأدباء الشباب المشاركين في مجتمع ريشة (٢٠١٢–٢٠١٨).',
     canonicalPath: '/authors/',
     bodyClass: 'page-list',
     content: renderAuthorsDirectory({ authors }),
@@ -575,12 +575,16 @@ if (aboutPage) {
     'about/index.html',
     renderLayout({
       title: aboutPage.title,
-      description: 'حكاية تأسيس موقع ريشة لدعم الأدب العربيّ من قلب الجامعة الأردنيّة عام ٢٠١٢.',
+      description: 'حكاية تأسيس موقع ريشة لدعم الأدب العربيّ من قلب الجامعة الأردنيّة (٢٠١٢–٢٠١٨)، أرشيفٌ عامٌّ للقراءة فقط.',
       canonicalPath: '/about/',
       bodyClass: 'page-post',
       content: renderStaticPage({
         page: aboutPage,
         bodyHtml: cleanPostHtml(aboutPage.content_clean_urls, { imageMap, basePath: BASE_PATH }),
+        archiveNotice: {
+          title: 'ملاحظة أرشيفيّة',
+          text: 'كُتبت هذه الصّفحة عام ٢٠١٤ حين كانت ريشة منصّةً نشطةً تستقبل الكُتّاب والمشاركات. عمل الموقع بين ٢٠١٢ و٢٠١٨، وهو اليوم أرشيفٌ عامٌّ للقراءة فقط، ولم تَعُد روابط التّواصل والتّسجيل والتّبرّع الواردة أدناه تعمل.',
+        },
       }),
       siteMeta,
     }),
@@ -593,12 +597,16 @@ if (daleelPage) {
     'daleel/index.html',
     renderLayout({
       title: daleelPage.title,
-      description: 'دليل النّشر والكتابة التاريخي في مجتمع ريشة للأدب العربيّ.',
+      description: 'دليل النّشر والكتابة التاريخي في مجتمع ريشة للأدب العربيّ (وثيقة أرشيفيّة من ٢٠١٢–٢٠١٨، لم تَعُد تعمل الآن).',
       canonicalPath: '/daleel/',
       bodyClass: 'page-post',
       content: renderStaticPage({
         page: daleelPage,
         bodyHtml: cleanPostHtml(daleelPage.content_clean_urls, { imageMap, basePath: BASE_PATH }),
+        archiveNotice: {
+          title: 'تنبيه: هذا الموقع أرشيفٌ عامٌّ للقراءة فقط',
+          text: 'توقّف النّشر والتّسجيل في ريشة عام ٢٠١٨، وما تصفّحه اليوم أرشيفٌ عامٌّ ساكن يحفظ النّصوص كما نُشرت بين ٢٠١٢ و٢٠١٨. الخطوات والرّوابط الواردة في هذا الدّليل (مثل التّسجيل، وتسجيل الدّخول، ونشر المقالات، ومراسلة الإدارة) لم تَعُد تعمل، وقد أُبقي على هذه الصّفحة بوصفها وثيقةً تاريخيّةً من ذاكرة الموقع.',
+        },
       }),
       siteMeta,
     }),
@@ -640,7 +648,7 @@ writeFileSync(
   <channel>
     <title>ريشة، مُجتمع الأدب العربيّ</title>
     <link>${escapeHtml(SITE_URL)}/</link>
-    <description>أرشيف مجتمع الأدب العربيّ ريشة منذ عام ٢٠١٢</description>
+    <description>أرشيفٌ عامٌّ للقراءة فقط لمجتمع الأدب العربيّ ريشة (٢٠١٢–٢٠١٨)</description>
     <language>ar</language>${rssItems}
   </channel>
 </rss>`,
