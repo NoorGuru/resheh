@@ -336,6 +336,45 @@ button {
   color: var(--field-ink);
 }
 
+.nav-theme {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  transition: background-color 160ms ease-out, color 160ms ease-out, transform 140ms var(--ease-out);
+}
+
+.nav-theme:hover {
+  background-color: var(--paper-2);
+  color: var(--red);
+}
+
+.page-home .nav-theme:hover {
+  background-color: var(--field-2);
+  color: var(--field-ink);
+}
+
+.nav-theme:active {
+  transform: scale(0.94);
+}
+
+.nav-theme .icon-sun {
+  display: none;
+}
+
+html.night .nav-theme .icon-sun {
+  display: block;
+}
+
+html.night .nav-theme .icon-moon {
+  display: none;
+}
+
 /* Hero */
 .hero {
   position: relative;
@@ -444,7 +483,7 @@ button {
 
 .hero-lead {
   margin: 0;
-  max-width: 28rem;
+  max-width: 34rem;
   font-size: var(--t-body);
   line-height: 1.7;
 }
@@ -467,20 +506,27 @@ button {
   display: grid;
   grid-template-columns: repeat(12, 1fr);
   column-gap: var(--col-gap);
-  align-items: end;
+  align-items: start;
 }
 
 .intro-head .h-section {
-  grid-column: 1 / 7;
+  grid-column: 1 / 6;
   font-size: var(--t-display);
   line-height: 1.2;
 }
 
 .intro-note {
-  grid-column: 9 / 13;
-  margin: 0;
+  grid-column: 7 / 13;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
   font-size: var(--t-body);
   line-height: 1.8;
+}
+
+.intro-note p {
+  margin: 0;
 }
 
 .facts {
@@ -677,6 +723,8 @@ button {
 }
 
 .letter-list li {
+  position: relative;
+  cursor: pointer;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -692,6 +740,13 @@ button {
   transition: color 140ms ease-out;
 }
 
+.letter-list a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.letter-list li:hover a,
 .letter-list a:hover {
   color: var(--red);
 }
@@ -769,6 +824,8 @@ button {
 }
 
 .season {
+  position: relative;
+  cursor: pointer;
   display: grid;
   grid-template-columns: 7.5rem 1fr;
   gap: 1.75rem;
@@ -784,13 +841,24 @@ button {
   font-variant-numeric: tabular-nums;
 }
 
-.season dt a,
-.season dd a {
+.season dt a {
   transition: color 140ms ease-out;
 }
 
-.season dt a:hover,
-.season dd a:hover {
+.season dt a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.season-count {
+  font-weight: 600;
+  transition: color 140ms ease-out;
+}
+
+.season:hover dt a,
+.season:hover .season-count,
+.season dt a:hover {
   color: var(--red);
 }
 
@@ -799,10 +867,6 @@ button {
   max-width: 40ch;
   font-size: var(--t-body);
   line-height: 1.6;
-}
-
-.season dd a {
-  font-weight: 600;
 }
 
 .seasons-peak {
@@ -844,6 +908,10 @@ button {
   padding: 0;
 }
 
+.mr-item {
+  position: relative;
+}
+
 .mr-link {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 9rem;
@@ -852,6 +920,12 @@ button {
   padding-block: 0.35rem;
   color: var(--ink-soft);
   transition: color 200ms ease-out;
+}
+
+.mr-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
 }
 
 .mr-item.is-active .mr-link {
@@ -890,12 +964,14 @@ button {
   flex-direction: column;
   padding: clamp(1.5rem, 2.6vw, 2.5rem);
   opacity: 0;
+  pointer-events: none;
   transform: translateY(8px);
   transition: opacity 220ms ease-out, transform 320ms var(--ease-out);
 }
 
 .mr-preview.is-active {
   opacity: 1;
+  pointer-events: auto;
   transform: none;
 }
 
@@ -1276,6 +1352,27 @@ button {
   background-color: var(--paper-2);
 }
 
+.archive-banner {
+  margin: 0 0 2.5rem;
+  padding: 1.35rem 1.65rem;
+  background-color: var(--paper-2);
+  border-inline-start: 4px solid var(--red);
+}
+
+.archive-banner-title {
+  margin: 0 0 0.45rem;
+  font-family: var(--font-kufi);
+  font-size: var(--t-body);
+  font-weight: 600;
+  color: var(--red);
+  line-height: 1.45;
+}
+
+.archive-banner p:last-child {
+  margin: 0;
+  line-height: 1.75;
+}
+
 /* Classical verse: the two half-lines of a bayt face each other across a gap */
 .bayt {
   display: grid;
@@ -1313,6 +1410,8 @@ button {
 }
 
 .author-card {
+  position: relative;
+  cursor: pointer;
   margin-top: 3.5rem;
   padding: clamp(1.5rem, 3vw, 2.25rem);
   background-color: var(--paper-2);
@@ -1320,6 +1419,11 @@ button {
   flex-direction: column;
   align-items: flex-start;
   gap: 0.6rem;
+  transition: background-color 160ms ease-out;
+}
+
+.author-card:hover {
+  background-color: var(--paper-3);
 }
 
 .author-card-name {
@@ -1328,6 +1432,17 @@ button {
   font-size: var(--t-head);
   font-weight: 600;
   line-height: 1.35;
+}
+
+.author-card-name a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.author-card:hover .text-link {
+  color: var(--red);
+  text-underline-offset: 0.3em;
 }
 
 .author-card-count {
@@ -1483,6 +1598,8 @@ button {
 }
 
 .row {
+  position: relative;
+  cursor: pointer;
   display: grid;
   grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.25fr) 12rem;
   grid-template-areas: 'title excerpt meta';
@@ -1510,6 +1627,13 @@ button {
   transition: color 140ms ease-out;
 }
 
+.row-title a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.row:hover .row-title a,
 .row-title a:hover {
   color: var(--red);
 }
@@ -1536,8 +1660,17 @@ button {
 }
 
 .row-meta a {
+  position: relative;
+  z-index: 1;
   font-weight: 600;
   color: var(--ink);
+  transition: color 140ms ease-out;
+}
+
+.row-meta a:hover {
+  color: var(--red);
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
 }
 
 .archive-tools {
@@ -1841,11 +1974,11 @@ button {
 /* Tablet */
 @media (max-width: 1024px) {
   .intro-head .h-section {
-    grid-column: 1 / 8;
+    grid-column: 1 / 7;
   }
 
   .intro-note {
-    grid-column: 8 / 13;
+    grid-column: 7 / 13;
   }
 
   .facts {
@@ -1952,6 +2085,10 @@ button {
 @media (max-width: 680px) {
   :root {
     --t-display: clamp(2.25rem, 10vw, 3rem);
+  }
+
+  .site-nav {
+    gap: clamp(0.75rem, 3vw, 1.5rem);
   }
 
   .nav-optional,

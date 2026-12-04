@@ -384,18 +384,40 @@
     });
   }
 
-  const themeBtn = document.querySelector('[data-theme-toggle]');
-  if (themeBtn) {
-    const label = () => {
+  const themeBtns = [...document.querySelectorAll('[data-theme-toggle]')];
+  if (themeBtns.length) {
+    const syncThemeButtons = () => {
       const night = root.classList.contains('night');
-      themeBtn.textContent = night ? 'القراءة النّهاريّة' : 'القراءة الليليّة';
-      themeBtn.setAttribute('aria-pressed', String(night));
+      themeBtns.forEach((btn) => {
+        if (btn.hasAttribute('data-theme-label')) {
+          btn.textContent = night ? 'القراءة النّهاريّة' : 'القراءة الليليّة';
+        } else {
+          btn.setAttribute('aria-label', night ? 'التّبديل إلى الوضع النّهاري' : 'التّبديل إلى الوضع اللّيلي');
+          btn.setAttribute('title', night ? 'الوضع النّهاري' : 'الوضع اللّيلي');
+        }
+        btn.setAttribute('aria-pressed', String(night));
+      });
     };
-    label();
-    themeBtn.addEventListener('click', () => {
-      root.classList.toggle('night');
-      localStorage.setItem('resheh-reading-night', root.classList.contains('night') ? '1' : '0');
-      label();
+    syncThemeButtons();
+    themeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        root.classList.toggle('night');
+        try {
+          localStorage.setItem('resheh-reading-night', root.classList.contains('night') ? '1' : '0');
+        } catch {}
+        syncThemeButtons();
+      });
     });
   }
+
+  // 9. Scroll to top reliably from any page, regardless of sticky header positioning.
+  document.querySelectorAll('[data-scroll-top]').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+      if (window.location.hash === '#top') {
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+    });
+  });
 })();

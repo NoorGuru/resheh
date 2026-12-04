@@ -55,8 +55,8 @@ export function renderLayout({
   ogImage = '/assets/img/resheh-card-legacy.jpg',
   content,
 }) {
-  const fullTitle = title === 'ريشة' ? 'ريشة، مُجتمع الأدب العربيّ منذ ٢٠١٢' : `${title} | ريشة`;
-  const desc = description || `أرشيف مجتمع الأدب العربيّ ريشة: ${formatArabicNumber(SITE.posts)} نصّاً أدبيّاً من عمّان والعالم العربيّ.`;
+  const fullTitle = title === 'ريشة' ? 'ريشة، أرشيف مُجتمع الأدب العربيّ (٢٠١٢–٢٠١٨)' : `${title} | ريشة`;
+  const desc = description || `أرشيف مجتمع الأدب العربيّ ريشة (٢٠١٢–٢٠١٨): ${formatArabicNumber(SITE.posts)} نصّاً أدبيّاً محفوظاً للقراءة فقط.`;
   const canonicalUrl = `${SITE.siteUrl}${canonicalPath}`;
   const ogImageUrl = ogImage.startsWith('http') ? ogImage : `${SITE.siteUrl}${ogImage.startsWith('/') ? ogImage : `/${ogImage}`}`;
 
@@ -86,9 +86,9 @@ export function renderLayout({
   </script>
   <link rel="stylesheet" href="${escapeHtml(withBase('/assets/styles.css'))}">
 </head>
-<body class="${escapeHtml(bodyClass)}">
+<body id="top" class="${escapeHtml(bodyClass)}">
   <a class="skip-link" href="#main">تخطّ إلى المحتوى</a>
-  <header class="site-header" id="top">
+  <header class="site-header">
     <div class="bar">
       <a class="wordmark" href="${escapeHtml(withBase('/'))}" aria-label="ريشة، الصفحة الرئيسية">ريشة</a>
       <nav class="site-nav" aria-label="التّنقّل الرّئيسي">
@@ -97,6 +97,10 @@ export function renderLayout({
         <a href="${escapeHtml(withBase('/authors/'))}">الكُتّاب</a>
         <a href="${escapeHtml(withBase('/about/'))}">عن ريشة</a>
         <button type="button" class="nav-action" data-random-post>نصّ عشوائي</button>
+        <button type="button" class="nav-theme" data-theme-toggle aria-label="التّبديل إلى الوضع اللّيلي" title="الوضع اللّيلي">
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+        </button>
       </nav>
     </div>
   </header>
@@ -115,13 +119,13 @@ export function renderLayout({
         <li><a href="${escapeHtml(withBase('/archive/'))}">الأرشيف الكامل</a></li>
         <li><a href="${escapeHtml(withBase('/authors/'))}">سجلّ الكُتّاب</a></li>
         <li><a href="${escapeHtml(withBase('/tags/'))}">الوسوم</a></li>
-        <li><a href="${escapeHtml(withBase('/daleel/'))}">دليل الكاتب</a></li>
+        <li><a href="${escapeHtml(withBase('/daleel/'))}">دليل الكاتب (أرشيف)</a></li>
         <li><a href="${escapeHtml(withBase('/about/'))}">حكاية ريشة</a></li>
         <li><a href="${escapeHtml(withBase('/rss.xml'))}">خلاصة RSS</a></li>
       </ul>
     </div>
     <div class="frame footer-legal">
-      <p>ريشة، مُجتمع الأدب العربيّ. أرشيفٌ مستقلّ انطلق من الجامعة الأردنيّة في عمّان عام ٢٠١٢.</p>
+      <p>ريشة، مُجتمع الأدب العربيّ (٢٠١٢–٢٠١٨). أرشيفٌ عامٌّ للقراءة فقط، انطلق من الجامعة الأردنيّة في عمّان عام ٢٠١٢ وتوقّف النّشر فيه عام ٢٠١٨.</p>
       <a href="#top" data-scroll-top>إلى الأعلى</a>
     </div>
     <p class="footer-name" aria-hidden="true">${kashida('ريشة', { grow: true })}</p>
@@ -170,7 +174,7 @@ export function renderHome({ posts, categories, authors, years, commentsCount, h
     </div>
     <h1 class="monument frame" id="hero-title">${kashida('ريشة', { label: 'ريشة، مُجتمع الأدب العربيّ', grow: true })}</h1>
     <div class="frame hero-foot">
-      <p class="hero-lead">أرشيف مُجتمع الأدب العربيّ: ${totalPostsAr} نصّاً كتبها ${totalAuthorsAr} كاتباً وكاتبة في عمّان منذ عام ٢٠١٢.</p>
+      <p class="hero-lead">أرشيفٌ عامٌّ للقراءة فقط لمُجتمع الأدب العربيّ ريشة (٢٠١٢–٢٠١٨): ${totalPostsAr} نصّاً كتبها ${totalAuthorsAr} كاتباً وكاتبة، محفوظةً كما نُشرت بعد توقّف النّشر.</p>
       <a class="btn" href="${escapeHtml(withBase('/archive/'))}">تصفّح الأرشيف</a>
     </div>
   </section>
@@ -178,8 +182,12 @@ export function renderHome({ posts, categories, authors, years, commentsCount, h
 
   <section class="intro section" aria-labelledby="intro-title">
     <div class="frame intro-head">
-      <h2 class="h-section" id="intro-title" data-reveal>ستّ سنواتٍ من الكتابة</h2>
-      <p class="intro-note" data-reveal>بدأت ريشة في الجامعة الأردنيّة بيتاً لكلّ قلمٍ واعد، يكتب بالفصحى أو باللهجة، من الخاطرة القصيرة إلى القصيدة العموديّة. وهذا أرشيفها كما نُشر أوّل مرّة.</p>
+      <h2 class="h-section" id="intro-title" data-reveal>منصّةٌ أدبيّةٌ شابّة، واليوم أرشيفٌ للقراءة فقط</h2>
+      <div class="intro-note" data-reveal>
+        <p>كانت «ريشة» مجتمعاً غير ربحيّ لدعم الأدب العربيّ بجميع أشكاله؛ من الخاطرة والمقالة والقصّة القصيرة إلى الشّعر العموديّ والأدب المُترجم. انطلقت فكرتها من طلّاب الجامعة الأردنيّة في عمّان عام ٢٠١٢ لتكون بيتاً لكلّ قلمٍ واعد، واستمرّت في النّشر حتّى توقّفت عام ٢٠١٨.</p>
+        <p>هذا الموقع اليوم أرشيفٌ عامٌّ ساكنٌ للقراءة فقط، لا يستقبل نصوصاً أو حساباتٍ جديدة، بل يحفظ كلّ ما نُشر فيه وتعليقات قرّائه كما كُتبت أوّل مرّة.</p>
+        <a class="text-link" href="${escapeHtml(withBase('/about/'))}">اقرأ حكاية ريشة كاملة</a>
+      </div>
     </div>
     <dl class="frame facts">
       <div class="fact" data-reveal><dt>${totalPostsAr}</dt><dd>نصّاً منشوراً بين ${toArabicDigits(firstYear)} و٢٠١٨</dd></div>
@@ -258,7 +266,7 @@ export function renderHome({ posts, categories, authors, years, commentsCount, h
               (y) => `
           <div class="season" data-reveal>
             <dt><a href="${escapeHtml(withBase(`/year/${y.year}/`))}">${toArabicDigits(y.year)}</a></dt>
-            <dd><a href="${escapeHtml(withBase(`/year/${y.year}/`))}">${formatArabicNumber(y.count)} ${y.count === 1 ? 'نصّ' : y.count <= 10 ? 'نصوص' : 'نصّاً'}.</a> ${escapeHtml(y.note)}</dd>
+            <dd><span class="season-count">${formatArabicNumber(y.count)} ${y.count === 1 ? 'نصّ' : y.count <= 10 ? 'نصوص' : 'نصّاً'}.</span> ${escapeHtml(y.note)}</dd>
           </div>`,
             )
             .join('')}
@@ -289,15 +297,15 @@ export function renderHome({ posts, categories, authors, years, commentsCount, h
             )
             .join('')}
         </ol>
-        <div class="mr-frame" aria-hidden="true">
+        <div class="mr-frame">
           ${mostRead
             .map(
               (p, i) => `
-          <div class="mr-preview${i === 0 ? ' is-active' : ''}" data-mr-preview="${i}">
+          <a class="mr-preview${i === 0 ? ' is-active' : ''}" data-mr-preview="${i}" href="${escapeHtml(p.permalink)}" tabindex="-1">
             <p class="mr-excerpt">${escapeHtml(p.excerpt)}</p>
             <p class="mr-by">${escapeHtml(p.authorName)}</p>
             <p class="mr-reads">${formatArabicNumber(p.views)} قراءة</p>
-          </div>`,
+          </a>`,
             )
             .join('')}
         </div>
@@ -308,7 +316,8 @@ export function renderHome({ posts, categories, authors, years, commentsCount, h
   <section class="about section" aria-labelledby="about-title">
     <div class="frame about-row">
       <dl class="about-facts" data-reveal>
-        <div><dt>التّأسيس</dt><dd>٢٠١٢</dd></div>
+        <div><dt>الفترة</dt><dd>٢٠١٢ – ٢٠١٨</dd></div>
+        <div><dt>الحالة</dt><dd>أرشيفٌ عامٌّ للقراءة فقط</dd></div>
         <div><dt>المكان</dt><dd>الجامعة الأردنيّة، عمّان</dd></div>
         <div><dt>المؤسّس</dt><dd>«محمد نور» أبو خليف</dd></div>
       </dl>
@@ -388,7 +397,7 @@ export function renderPost({ post, bodyHtml, author, prevPost, nextPost, related
         <div class="reader-tools" role="group" data-reveal aria-label="أدوات القراءة">
           <button type="button" data-font-dec aria-label="تصغير الخطّ">أ−</button>
           <button type="button" data-font-inc aria-label="تكبير الخطّ">أ+</button>
-          <button type="button" data-theme-toggle>القراءة الليليّة</button>
+          <button type="button" data-theme-toggle data-theme-label>القراءة الليليّة</button>
         </div>
       </aside>
 
@@ -417,7 +426,7 @@ export function renderPost({ post, bodyHtml, author, prevPost, nextPost, related
           <h2 class="author-card-name"><a href="${escapeHtml(withBase(`/author/${post.author_nicename}/`))}">${escapeHtml(post.author_display_name)}</a></h2>
           <p class="author-card-count">${formatArabicNumber(author?.published_post_count || 1)} نصّاً في ريشة</p>
           ${author?.description ? `<p class="author-card-bio">${escapeHtml(author.description)}</p>` : ''}
-          <a class="text-link" href="${escapeHtml(withBase(`/author/${post.author_nicename}/`))}">كلّ نصوص ${escapeHtml(post.author_display_name)}</a>
+          <span class="text-link" aria-hidden="true">كلّ نصوص ${escapeHtml(post.author_display_name)}</span>
         </section>
 
         <nav class="pager" aria-label="التنقّل بين النصوص" data-reveal>
@@ -638,7 +647,7 @@ export function renderAuthorPage({ author, items }) {
   });
 }
 
-export function renderStaticPage({ page, bodyHtml }) {
+export function renderStaticPage({ page, bodyHtml, archiveNotice = null }) {
   return `
   <article class="post">
     <div class="frame post-grid">
@@ -651,6 +660,14 @@ export function renderStaticPage({ page, bodyHtml }) {
         </dl>
       </aside>
       <div class="post-main">
+        ${
+          archiveNotice
+            ? `<aside class="archive-banner" role="note" data-reveal>
+          <p class="archive-banner-title">${escapeHtml(archiveNotice.title)}</p>
+          <p>${escapeHtml(archiveNotice.text)}</p>
+        </aside>`
+            : ''
+        }
         <div class="post-body">
           ${bodyHtml.replace(/<(p|h[2-4]|ul|ol|blockquote)(?=[\s>])/g, '<$1 data-reveal')}
         </div>
