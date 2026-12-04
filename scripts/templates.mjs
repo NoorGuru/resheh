@@ -12,7 +12,7 @@ import {
   toArabicDigits,
 } from './content-clean.mjs';
 
-const SITE = { posts: 620, basePath: '', siteUrl: 'https://www.resheh.com' };
+const SITE = { posts: 620, basePath: '', siteUrl: 'https://resheh.com' };
 
 export function configureSite(values) {
   Object.assign(SITE, values);
@@ -366,7 +366,7 @@ export function renderPost({ post, bodyHtml, author, prevPost, nextPost, related
         <span class="comment-author">${escapeHtml(cm.author || 'قارئ')}</span>
         <time datetime="${escapeHtml(cm.date)}">${formatArabicDate(cm.date)}</time>
       </header>
-      <p class="comment-body">${escapeHtml(String(cm.content || '').replace(/http:\/\/3\.64\.34\.146/gi, 'https://www.resheh.com').replace(/3\.64\.34\.146/gi, 'resheh.com')).replace(/\r?\n/g, '<br>')}</p>
+      <p class="comment-body">${escapeHtml(String(cm.content || '').replace(/http:\/\/3\.64\.34\.146/gi, 'https://resheh.com').replace(/3\.64\.34\.146/gi, 'resheh.com')).replace(/\r?\n/g, '<br>')}</p>
       ${cm.replies.length ? `<div class="comment-children">${cm.replies.map((r) => renderComment(r, depth + 1)).join('')}</div>` : ''}
     </article>`;
 

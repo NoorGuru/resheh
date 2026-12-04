@@ -1,7 +1,7 @@
 {
   "name": "ريشة",
   "description": "مُجتمع الأدب العربيّ",
-  "site_url": "https://www.resheh.com",
+  "site_url": "https://resheh.com",
   "language": "ar",
   "permalink_structure": "/%author%/%post_id%"
 }

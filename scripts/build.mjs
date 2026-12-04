@@ -49,7 +49,8 @@ const pages = JSON.parse(readFileSync(join(DATA_DIR, 'pages.json'), 'utf8'));
 const authors = JSON.parse(readFileSync(join(DATA_DIR, 'authors.json'), 'utf8'));
 const taxonomies = JSON.parse(readFileSync(join(DATA_DIR, 'taxonomies.json'), 'utf8'));
 const siteMeta = JSON.parse(readFileSync(join(DATA_DIR, 'site.json'), 'utf8'));
-const SITE_URL = String(process.env.SITE_URL || siteMeta.site_url || 'https://www.resheh.com').replace(/\/+$/, '');
+const rawSiteUrl = String(process.env.SITE_URL || siteMeta.site_url || 'https://resheh.com').replace(/\/+$/, '');
+const SITE_URL = rawSiteUrl.replace(/^http:\/\/(?!localhost\b|127\.0\.0\.1\b)/i, 'https://');
 configureSite({ posts: posts.length, basePath: BASE_PATH, siteUrl: SITE_URL });
 
 // Copy verified archival images from wp_archive/uploads
