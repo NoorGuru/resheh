@@ -204,23 +204,38 @@
     const allLink = lettersRoot.querySelector('[data-letter-all]');
     const randomBtn = lettersRoot.querySelector('[data-letter-random]');
     let index = null;
+    let indexPromise = null;
     let active = keys.find((k) => k.getAttribute('aria-pressed') === 'true')?.dataset.harf || 'ر';
+    let userInteracted = false;
 
     const loadIndex = async () => {
       if (index) return index;
-      const res = await fetch(withBase('/assets/letters.json'));
-      index = await res.json();
-      return index;
+      if (!indexPromise) {
+        indexPromise = fetch(withBase('/assets/letters.json'))
+          .then((res) => {
+            if (!res.ok) throw new Error('letters');
+            return res.json();
+          })
+          .then((data) => {
+            index = data;
+            return index;
+          })
+          .catch((err) => {
+            indexPromise = null;
+            throw err;
+          });
+      }
+      return indexPromise;
     };
 
-    const select = async (harf) => {
+    const select = async (harf, animate = true) => {
       active = harf;
       keys.forEach((k) => k.setAttribute('aria-pressed', String(k.dataset.harf === harf)));
       const name = LETTER_NAMES[harf];
       title.textContent = `نصوص تبدأ بحرف ${name}`;
       allLink.textContent = `كلّ نصوص حرف ${name}`;
       allLink.href = withBase(`/archive/?harf=${encodeURIComponent(harf)}`);
-      if (reducedMotion) {
+      if (reducedMotion || !animate) {
         glyph.textContent = harf;
       } else {
         glyph.classList.add('is-swapping');
@@ -231,6 +246,7 @@
       }
       try {
         const data = await loadIndex();
+        if (active !== harf) return;
         const items = data[harf] || [];
         count.textContent = `${toArDigits(items.length)} ${items.length === 1 ? 'نصّ' : items.length <= 10 ? 'نصوص' : 'نصّاً'}، الأكثر قراءةً أوّلاً`;
         list.innerHTML = items
@@ -238,17 +254,34 @@
           .map((t) => `<li><a href="${esc(t.u)}">${esc(t.t)}</a><span>${esc(t.a)}، ${esc(t.y)}</span></li>`)
           .join('');
       } catch {
+        if (active !== harf) return;
         count.textContent = 'تعذّر تحميل القائمة. افتح الأرشيف لترى نصوص هذا الحرف.';
         list.innerHTML = '';
       }
     };
 
-    keys.forEach((k) => k.addEventListener('click', () => select(k.dataset.harf)));
+    keys.forEach((k) =>
+      k.addEventListener('click', () => {
+        userInteracted = true;
+        select(k.dataset.harf);
+      }),
+    );
     randomBtn?.addEventListener('click', () => {
+      userInteracted = true;
       const pool = keys.filter((k) => k.dataset.harf !== active && Number(k.dataset.count) > 0);
+      if (!pool.length) return;
       select(pool[Math.floor(Math.random() * pool.length)].dataset.harf);
     });
-    lettersRoot.addEventListener('pointerenter', loadIndex, { once: true });
+
+    const nonEmptyKeys = keys.filter((k) => Number(k.dataset.count) > 0);
+    if (nonEmptyKeys.length) {
+      const initialHarf = nonEmptyKeys[Math.floor(Math.random() * nonEmptyKeys.length)].dataset.harf;
+      loadIndex()
+        .then(() => {
+          if (!userInteracted && initialHarf !== active) select(initialHarf, false);
+        })
+        .catch(() => {});
+    }
   }
 
   // 6. Most read: the preview follows the title under the pointer or the focus.
