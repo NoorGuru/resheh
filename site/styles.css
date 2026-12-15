@@ -1201,7 +1201,7 @@ html.night .film-poster img {
 .site-footer {
   position: relative;
   overflow: hidden;
-  padding-top: clamp(5rem, 10vw, 9rem);
+  padding-top: clamp(5rem, 10vw, 8.5rem);
   background-color: var(--field);
   color: var(--field-ink);
   font-family: var(--font-kufi);
@@ -1217,18 +1217,21 @@ html.night .film-poster img {
 }
 
 .footer-top {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: repeat(12, 1fr);
   column-gap: var(--col-gap);
+  row-gap: 2.5rem;
   align-items: start;
 }
 
 .footer-invite {
-  grid-column: 1 / 8;
+  grid-column: 1 / 7;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 2rem;
+  gap: 1.5rem;
 }
 
 .footer-title {
@@ -1238,36 +1241,81 @@ html.night .film-poster img {
   line-height: 1.2;
 }
 
+.footer-note {
+  margin: 0;
+  max-width: 34rem;
+  font-family: var(--font-naskh);
+  font-size: var(--t-body);
+  line-height: 1.75;
+  color: var(--field-soft);
+}
+
 .site-footer .btn:hover {
   background-color: var(--field-ink);
   color: var(--field);
 }
 
+.footer-nav {
+  grid-column: 8 / 13;
+  background-color: var(--field-2);
+  padding: clamp(1.25rem, 2.4vw, 2rem);
+}
+
 .footer-links {
-  grid-column: 10 / 13;
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
+  gap: 0.15rem;
   font-size: var(--t-small);
 }
 
 .footer-links a {
-  transition: color 140ms ease-out;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 2.75rem;
+  padding: 0.45rem 0.75rem;
+  margin-inline: -0.75rem;
+  color: var(--field-ink);
+  font-weight: 500;
+  transition: background-color 160ms ease-out, color 160ms ease-out;
 }
 
-.footer-links a:hover {
+.footer-link-meta {
+  flex: none;
   color: var(--field-soft);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  transition: color 160ms ease-out;
+}
+
+.footer-links a:hover,
+.footer-links a:focus-visible {
+  background-color: var(--field);
+}
+
+.footer-links a:hover .footer-link-meta,
+.footer-links a:focus-visible .footer-link-meta {
+  color: var(--field-ink);
+}
+
+.footer-colophon {
+  position: relative;
+  z-index: 2;
+  margin-top: clamp(3rem, 6vw, 4.5rem);
 }
 
 .footer-legal {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
   gap: 0.75rem 2rem;
-  margin-top: clamp(4rem, 8vw, 7rem);
+  padding: 0.9rem 1.35rem;
+  background-color: var(--field-2);
   font-size: var(--t-small);
   color: var(--field-soft);
 }
@@ -1276,18 +1324,63 @@ html.night .film-poster img {
   margin: 0;
 }
 
-.footer-legal a {
+.footer-credit a {
+  display: inline-block;
   color: var(--field-ink);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.35em;
+  transition: color 160ms ease-out, text-underline-offset 180ms var(--ease-out);
+}
+
+.footer-credit a:hover,
+.footer-credit a:focus-visible {
+  color: var(--field-soft);
+  text-underline-offset: 0.22em;
+}
+
+.footer-backtop {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.5rem;
+  padding: 0.25rem 0.85rem;
+  margin-inline-end: -0.85rem;
+  color: var(--field-ink);
+  font-weight: 500;
+  transition: background-color 160ms ease-out, color 160ms ease-out, transform 160ms var(--ease-out);
+}
+
+.footer-backtop-arrow {
+  flex: none;
+  transition: transform 180ms var(--ease-out);
+}
+
+.footer-backtop:hover,
+.footer-backtop:focus-visible {
+  background-color: var(--field);
+}
+
+.footer-backtop:hover .footer-backtop-arrow {
+  transform: translateY(-2px);
+}
+
+.footer-backtop:active {
+  transform: scale(0.97);
 }
 
 .footer-name {
-  margin: 0;
+  position: relative;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+  margin: clamp(0.75rem, 1.8vw, 1.5rem) 0 0;
   padding-inline: var(--gutter);
   font-size: clamp(8rem, 30vw, 32rem);
   font-weight: 700;
   line-height: 1;
   transform: translateY(26%);
-  margin-top: -0.12em;
 }
 
 /* Article */
@@ -2185,6 +2278,18 @@ html.night .film-poster img {
   .post-main {
     grid-row: 3;
   }
+
+  .footer-invite,
+  .footer-nav {
+    grid-column: 1 / -1;
+  }
+
+  .footer-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2rem;
+    row-gap: 0.15rem;
+  }
 }
 
 /* Phone */
@@ -2304,16 +2409,19 @@ html.night .film-poster img {
     grid-column: 1;
   }
 
-  .footer-invite,
   .footer-links {
-    grid-column: 1 / -1;
+    grid-template-columns: 1fr;
   }
 
-  .footer-links {
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 0.5rem 1.5rem;
-    margin-top: 3rem;
+  .footer-legal {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 1rem 1.15rem;
+  }
+
+  .footer-backtop {
+    margin-inline-end: 0;
+    margin-inline-start: -0.85rem;
   }
 
   .footer-name {
