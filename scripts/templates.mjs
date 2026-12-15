@@ -12,7 +12,7 @@ import {
   toArabicDigits,
 } from './content-clean.mjs';
 
-const SITE = { posts: 620, basePath: '', siteUrl: 'https://resheh.com' };
+const SITE = { posts: 620, authors: 0, tags: 0, basePath: '', siteUrl: 'https://resheh.com' };
 
 export function configureSite(values) {
   Object.assign(SITE, values);
@@ -113,21 +113,26 @@ export function renderLayout({
     <div class="frame footer-top">
       <div class="footer-invite">
         <h2 class="footer-title">${formatArabicNumber(SITE.posts)} نصّاً بانتظار قارئ</h2>
+        <p class="footer-note">أرشيفٌ عامٌّ للقراءة فقط لمُجتمع الأدب العربيّ ريشة (٢٠١٢–٢٠١٨)، انطلق من الجامعة الأردنيّة في عمّان وحفظ كلّ ما نُشر فيه بعد توقّف النّشر.</p>
         <button type="button" class="btn" data-random-post>اقرأ نصّاً عشوائياً</button>
       </div>
-      <ul class="footer-links">
-        <li><a href="${escapeHtml(withBase('/archive/'))}">الأرشيف الكامل</a></li>
-        <li><a href="${escapeHtml(withBase('/authors/'))}">سجلّ الكُتّاب</a></li>
-        <li><a href="${escapeHtml(withBase('/tags/'))}">الوسوم</a></li>
-        <li><a href="${escapeHtml(withBase('/daleel/'))}">دليل الكاتب (أرشيف)</a></li>
-        <li><a href="${escapeHtml(withBase('/about/'))}">حكاية ريشة</a></li>
-        <li><a href="${escapeHtml(withBase('/rss.xml'))}">خلاصة RSS</a></li>
-      </ul>
+      <nav class="footer-nav" aria-label="أبواب الأرشيف">
+        <ul class="footer-links">
+          <li><a href="${escapeHtml(withBase('/archive/'))}"><span>الأرشيف الكامل</span><span class="footer-link-meta">${formatArabicNumber(SITE.posts)}</span></a></li>
+          <li><a href="${escapeHtml(withBase('/authors/'))}"><span>سجلّ الكُتّاب</span>${SITE.authors ? `<span class="footer-link-meta">${formatArabicNumber(SITE.authors)}</span>` : ''}</a></li>
+          <li><a href="${escapeHtml(withBase('/tags/'))}"><span>الوسوم</span>${SITE.tags ? `<span class="footer-link-meta">${formatArabicNumber(SITE.tags)}</span>` : ''}</a></li>
+          <li><a href="${escapeHtml(withBase('/daleel/'))}"><span>دليل الكاتب</span><span class="footer-link-meta">أرشيف</span></a></li>
+          <li><a href="${escapeHtml(withBase('/about/'))}"><span>حكاية ريشة</span><span class="footer-link-meta">٢٠١٢–٢٠١٨</span></a></li>
+          <li><a href="${escapeHtml(withBase('/rss.xml'))}"><span>خلاصة RSS</span><span class="footer-link-meta" dir="ltr">XML</span></a></li>
+        </ul>
+      </nav>
     </div>
-    <div class="frame footer-legal">
-      <p>ريشة، مُجتمع الأدب العربيّ (٢٠١٢–٢٠١٨). أرشيفٌ عامٌّ للقراءة فقط، انطلق من الجامعة الأردنيّة في عمّان عام ٢٠١٢ وتوقّف النّشر فيه عام ٢٠١٨.</p>
-      <p>أرشفة وتصميم: نور، <a href="https://bynoor.io" rel="author" dir="ltr">bynoor.io</a></p>
-      <a href="#top" data-scroll-top>إلى الأعلى</a>
+    <div class="frame footer-colophon">
+      <div class="footer-legal">
+        <p class="footer-origin">ريشة، مُجتمع الأدب العربيّ، عمّان (٢٠١٢–٢٠١٨)</p>
+        <p class="footer-credit">أرشفة وتصميم: نور، <a href="https://bynoor.io" rel="author" dir="ltr">bynoor.io</a></p>
+        <a class="footer-backtop" href="#top" data-scroll-top><span>إلى الأعلى</span><svg class="footer-backtop-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></a>
+      </div>
     </div>
     <p class="footer-name" aria-hidden="true">${kashida('ريشة', { grow: true })}</p>
   </footer>

@@ -260,6 +260,11 @@ for (const p of posts) {
   }
 }
 
+configureSite({
+  authors: authors.filter((a) => a.published_post_count > 0).length,
+  tags: [...postsByTag.values()].filter((t) => t.posts.length > 0).length,
+});
+
 // Category metadata with highlights
 const categoriesEnriched = (taxonomies.category || [])
   .map((c) => {
